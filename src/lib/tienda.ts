@@ -83,7 +83,9 @@ export const mensajePerfume = (p: Perfume) =>
   `Hola ${TIENDA.nombre}, me interesa el perfume ${p.nombre} de ${p.marca}. ¿Me confirman el precio y la disponibilidad?`;
 export const mensajeVarios = (lista: Perfume[]) =>
   `Hola ${TIENDA.nombre}, me interesan estos perfumes:\n${lista.map((p) => `• ${p.nombre} de ${p.marca}`).join("\n")}\n¿Me confirman precios y disponibilidad?`;
-export const waPerfume = (p: Perfume) => waLink(mensajePerfume(p));
+/** Enlace propio del perfume: al compartirlo sale su foto (lo arma herramientas/paginas-perfume.ts) */
+export const enlacePerfume = (p: Perfume) => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}p/${encodeURIComponent(p.id)}/`;
+export const waPerfume = (p: Perfume) => waLink(`${mensajePerfume(p)}\n${enlacePerfume(p)}`);
 export const waGeneral = waLink(`Hola ${TIENDA.nombre}, quiero información sobre sus perfumes.`);
 
 /* ---------- Destacados ---------- */

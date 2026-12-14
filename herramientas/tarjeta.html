@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Tarjeta de cada perfume para cuando se comparte su enlace (1200 × 630).
+  Usa los mismos datos y colores del catálogo. Con el servidor local encendido (npm run dev),
+  se ve en /herramientas/tarjeta.html?id=khamrah
+  Para volver a generar todas (por ejemplo si cambia el nombre de la tienda o llegan fotos nuevas):
+    sh herramientas/generar-tarjetas.sh
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: Archivo, sans-serif; color: #fff; background: var(--fondo, #452128); position: relative; }
+  .gigante {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-weight: 900; font-stretch: 125%; line-height: .85; letter-spacing: -.02em; white-space: nowrap;
+    color: var(--gigante); text-transform: uppercase;
+  }
+  .frasco {
+    position: absolute; left: 50%; bottom: 34px; translate: -50% 0;
+    height: 520px; max-width: 520px; object-fit: contain;
+    filter: drop-shadow(0 34px 40px rgba(0,0,0,.45));
+  }
+  .tienda { position: absolute; left: 56px; top: 46px; font-weight: 800; font-stretch: 112%; font-size: 30px; letter-spacing: -.01em; }
+  .marca { position: absolute; right: 56px; top: 50px; font-size: 24px; opacity: .8; }
+  .pie { position: absolute; left: 56px; bottom: 48px; font-size: 22px; opacity: .85; max-width: 300px; line-height: 1.25; }
+  .pedir { position: absolute; right: 56px; bottom: 46px; background: #fff; color: #000; font-weight: 700; font-size: 21px; padding: 14px 24px; border-radius: 99px; }
+</style>
+</head>
+<body>
+  <p class="gigante"></p>
+  <img class="frasco" alt="" />
+  <p class="tienda"></p>
+  <p class="marca"></p>
+  <p class="pie"></p>
+  <p class="pedir">Pídelo por WhatsApp</p>
+  <script type="module">
+    import { buscarPerfume, tono, acorde, mayus, TIENDA, PERFUMES } from "/src/lib/tienda.ts";
+    const id = new URLSearchParams(location.search).get("id");
+    const p = buscarPerfume(id) || PERFUMES[0];
+    const t = tono(p);
+    document.body.style.setProperty("--fondo", t.fondo);
+    document.body.style.setProperty("--gigante", t.gigante);
+    const g = document.querySelector(".gigante");
+    g.textContent = p.nombre;
+    document.querySelector(".tienda").textContent = TIENDA.nombre;
+    document.querySelector(".marca").textContent = p.marca;
+    document.querySelector(".pie").textContent = mayus(acorde(p));
+    const img = document.querySelector(".frasco");
+    img.src = "/" + p.imagen;
+    await Promise.all([document.fonts.ready, img.decode().catch(() => {})]);
+    // El nombre gigante ocupa casi todo el ancho, sin salirse
+    const medida = document.createElement("span");
+    medida.textContent = p.nombre;
+    g.replaceChildren(medida);
+    g.style.fontSize = "100px";
+    g.style.fontSize = Math.min(300, Math.floor(100 * 1110 / medida.offsetWidth)) + "px";
+    document.title = "lista";
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { Perfume } from "@/data/tipos";
 import { useTienda } from "@/estado";
 import {
-  buscarPerfume, fam, generoTxt, hayWhatsapp, mayus, momentoTxt, precioTxt, reduceMotion, similares, tienePrecio, varsTono, waPerfume,
+  buscarPerfume, enlacePerfume, fam, generoTxt, hayWhatsapp, mayus, momentoTxt, precioTxt, reduceMotion, similares, tienePrecio, varsTono, waPerfume,
 } from "@/lib/tienda";
 import { BotonFav, Frasco, Gota, IconoMomento, IconoWhatsapp, Puntos } from "./piezas";
 
@@ -65,7 +65,7 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
   );
 
   const compartir = async () => {
-    const url = `${location.origin}${location.pathname}#p-${p.id}`;
+    const url = enlacePerfume(p);
     if (navigator.share) {
       try { await navigator.share({ title: `${p.nombre} de ${p.marca}`, text: `Mira este perfume: ${p.nombre} de ${p.marca}`, url }); } catch { /* cancelado */ }
       return;
