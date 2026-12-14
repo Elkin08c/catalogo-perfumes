@@ -11,6 +11,7 @@ import { useTienda } from "@/estado";
 import {
   buscarPerfume, enlacePerfume, fam, generoTxt, hayWhatsapp, mayus, momentoTxt, precioTxt, reduceMotion, similares, tienePrecio, varsTono, waPerfume,
 } from "@/lib/tienda";
+import { fotoVisible, tomarOrigen } from "@/lib/vuelo";
 import { BotonFav, Frasco, Gota, IconoMomento, IconoWhatsapp, Puntos } from "./piezas";
 
 const RASGOS = [
@@ -48,18 +49,58 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
   const sim = similares(p);
   const pasar = (paso: number) => lista.length > 1 && abrir(lista[(pos + paso + lista.length) % lista.length].id);
 
-  // Cada vez que cambia el perfume: el frasco sube, las barras se llenan y las notas aparecen en orden
+  // Cada vez que cambia el perfume: el frasco sube, las barras se llenan y las notas aparecen en orden.
+  // Si se abrió tocando un frasco, ese frasco vuela hasta aquí y su caja de color se abre en la ficha.
+  const primera = useRef(true);
   useGSAP(
     () => {
+      const contenido = raiz.current!.closest<HTMLElement>("[data-slot=dialog-content]")!;
       info.current?.scrollTo({ top: 0 });
-      raiz.current?.closest("[data-slot=dialog-content]")?.scrollTo({ top: 0 });
+      contenido.scrollTo({ top: 0 });
+      const o = primera.current ? tomarOrigen() : null;
+      primera.current = false;
       if (reduceMotion()) return;
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(".js-ficha-frasco", { y: 36, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.75 }, 0)
-        .fromTo(".js-ficha-gigante", { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.9 }, 0)
-        .fromTo(".js-ficha-texto > *", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, 0.05)
-        .fromTo(".punto-barra[data-on]", { scaleX: 0 }, { scaleX: 1, duration: 0.5, stagger: 0.05, ease: "power2.out" }, 0.3)
-        .fromTo(".js-piso", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.1 }, 0.35);
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const foto = raiz.current!.querySelector<HTMLImageElement>("img.js-ficha-frasco");
+      let espera = 0;
+      if (o && foto) {
+        espera = 0.3;
+        // en vez del zoom de siempre (al cerrar vuelve el normal)
+        contenido.style.animationDuration = "0s";
+        tl.call(() => contenido.style.removeProperty("animation-duration"), [], 0.8);
+        const c = contenido.getBoundingClientRect();
+        const k = o.caja;
+        const d = fotoVisible(foto, o.ancho, o.alto);
+        const r = foto.getBoundingClientRect();
+        const recorte = (t: number, de: number, ab: number, iz: number, rad: number) => `inset(${t}px ${de}px ${ab}px ${iz}px round ${rad}px)`;
+        tl.fromTo(
+          contenido,
+          { clipPath: recorte(Math.max(0, k.top - c.top), Math.max(0, c.right - k.right), Math.max(0, c.bottom - k.bottom), Math.max(0, k.left - c.left), o.radio) },
+          { clipPath: recorte(0, 0, 0, 0, parseFloat(getComputedStyle(contenido).borderTopLeftRadius) || 0), duration: 0.65, ease: "power3.inOut", clearProps: "clipPath" },
+          0,
+        ).fromTo(
+          foto,
+          { x: o.foto.left - d.left, y: o.foto.top - d.top, scale: o.foto.width / d.width, transformOrigin: `${d.left - r.left}px ${d.top - r.top}px`, autoAlpha: 1 },
+          { x: 0, y: 0, scale: 1, duration: 0.75, ease: "power3.inOut", clearProps: "transform,transformOrigin" },
+          0,
+        );
+        // Toda la caja empieza del color de la tarjeta; el frasco puede salirse de su panel mientras vuela
+        const panel = raiz.current!.firstElementChild as HTMLElement;
+        const fondo = getComputedStyle(panel).backgroundColor;
+        const inicio = o.color ?? fondo;
+        panel.style.transition = "none";
+        panel.style.overflow = "visible";
+        tl.fromTo(panel, { backgroundColor: inicio }, { backgroundColor: fondo, duration: 0.6, ease: "power2.inOut", clearProps: "backgroundColor,transition" }, 0.05)
+          .fromTo(contenido, { backgroundColor: inicio }, { backgroundColor: getComputedStyle(contenido).backgroundColor, duration: 0.6, ease: "power2.inOut", clearProps: "backgroundColor" }, 0.05)
+          .fromTo([info.current, ".js-ficha-nav", contenido.querySelector("[data-slot=dialog-close]")], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, clearProps: "opacity,visibility" }, 0.3)
+          .call(() => panel.style.removeProperty("overflow"), [], 0.76);
+      } else {
+        tl.fromTo(".js-ficha-frasco", { y: 36, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.75 }, 0);
+      }
+      tl.fromTo(".js-ficha-gigante", { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.9 }, espera)
+        .fromTo(".js-ficha-texto > *", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, espera + 0.05)
+        .fromTo(".punto-barra[data-on]", { scaleX: 0 }, { scaleX: 1, duration: 0.5, stagger: 0.05, ease: "power2.out" }, espera + 0.3)
+        .fromTo(".js-piso", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.1 }, espera + 0.35);
     },
     { scope: raiz, dependencies: [id] },
   );
@@ -108,7 +149,7 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
           <Frasco key={p.id} p={p} lazy={false} className="js-ficha-frasco object-bottom drop-shadow-[0_24px_30px_rgba(0,0,0,.35)]" />
         </div>
         {lista.length > 1 && (
-          <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-4 text-white max-md:bottom-3">
+          <div className="js-ficha-nav absolute inset-x-0 bottom-5 flex items-center justify-center gap-4 text-white max-md:bottom-3">
             <button aria-label="Perfume anterior" onClick={() => pasar(-1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-black">
               <ChevronLeft className="size-[22px]" strokeWidth={1.8} />
             </button>

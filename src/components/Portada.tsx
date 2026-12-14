@@ -147,7 +147,7 @@ export function Portada() {
         <h1 className="ancho mt-1 mb-2.5 text-[clamp(2.2rem,4.6vw,4rem)] leading-[.98] font-extrabold tracking-[-.02em] text-balance max-md:text-[2.3rem]">{p.nombre}</h1>
         <p className="mb-6 text-[1.05rem] opacity-85">{acorde(p)}</p>
         <div className="flex flex-wrap gap-2.5">
-          <Button size="lg" variant="secondary" className="h-12 rounded-full px-6 text-[.95rem] font-semibold" onClick={() => abrirFicha(p.id, DESTACADOS)}>
+          <Button size="lg" variant="secondary" data-vuelo="#portada" className="h-12 rounded-full px-6 text-[.95rem] font-semibold" onClick={() => abrirFicha(p.id, DESTACADOS)}>
             Ver perfume
           </Button>
           {wa && (
