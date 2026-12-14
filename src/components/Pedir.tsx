@@ -27,10 +27,11 @@ export function Pedir() {
   // La conversación se "escribe" una sola vez, cuando la ves
   useGSAP(() => {
     if (reduceMotion()) return;
-    gsap.timeline({ scrollTrigger: { trigger: chat.current, start: "top 70%", once: true } })
+    const limpiar = "opacity,visibility,transform,translate,scale,rotate";
+    gsap.timeline({ scrollTrigger: { trigger: chat.current, start: "top 70%", toggleActions: "play play play play" }, defaults: { clearProps: limpiar } })
       .from(".js-b1", { autoAlpha: 0, y: 12, scale: 0.96, duration: 0.5, ease: "power3.out" }, 0.2)
-      .fromTo(".js-escribiendo", { autoAlpha: 0, display: "flex" }, { autoAlpha: 1, duration: 0.2 }, 1)
-      .to(".js-escribiendo", { autoAlpha: 0, display: "none", duration: 0.2 }, 2.2)
+      .fromTo(".js-escribiendo", { autoAlpha: 0, display: "flex" }, { autoAlpha: 1, duration: 0.2, clearProps: "" }, 1)
+      .to(".js-escribiendo", { autoAlpha: 0, display: "none", duration: 0.2, clearProps: "" }, 2.2)
       .from(".js-b2", { autoAlpha: 0, y: 12, scale: 0.96, duration: 0.5, ease: "power3.out" }, 2.3)
       .from(".js-b3", { autoAlpha: 0, y: 12, scale: 0.96, duration: 0.5, ease: "power3.out" }, 3.3);
   }, { scope: chat });

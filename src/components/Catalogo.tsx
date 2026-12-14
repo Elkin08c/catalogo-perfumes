@@ -20,6 +20,7 @@ import { Tarjeta } from "./Tarjeta";
 gsap.registerPlugin(Flip, ScrollTrigger);
 const GENEROS = [["todos", "Todos"], ["mujer", "Mujer"], ["hombre", "Hombre"], ["unisex", "Unisex"]];
 const SIN_FILTROS = { familia: null, marca: null, origen: null, momento: null };
+const TANDA = 20; // perfumes que se muestran de una vez
 
 export function Catalogo() {
   const { filtros, cambiarFiltros, favs, abrirFicha } = useTienda();
@@ -29,12 +30,19 @@ export function Catalogo() {
   const lista = useMemo(() => filtrar(filtros, favs), [filtros, favs]);
   const grid = useRef<HTMLDivElement>(null);
 
+  /* ---- Se muestran por tandas: al cambiar los filtros vuelve a la primera ---- */
+  const firmaFiltros = lista.map((p) => p.id).join(",");
+  const [tanda, setTanda] = useState({ firma: firmaFiltros, n: TANDA });
+  if (tanda.firma !== firmaFiltros) setTanda({ firma: firmaFiltros, n: TANDA });
+  const visibles = lista.slice(0, tanda.n);
+  const faltan = lista.length - visibles.length;
+
   // El texto de la búsqueda se sincroniza si otro lugar lo cambia (ej. "Quitar todo")
   const [textoVisto, setTextoVisto] = useState(filtros.texto);
   if (filtros.texto !== textoVisto) { setTextoVisto(filtros.texto); setTexto(filtros.texto); }
 
   /* ---- Flip: al filtrar, las tarjetas que quedan se deslizan a su nuevo lugar ---- */
-  const firma = lista.map((p) => p.id).join(",");
+  const firma = visibles.map((p) => p.id).join(",");
   const firmaAnterior = useRef(firma);
   const estadoFlip = useRef<Flip.FlipState | null>(null);
   if (firma !== firmaAnterior.current && grid.current && !estadoFlip.current && !reduceMotion()) {
@@ -46,7 +54,8 @@ export function Catalogo() {
     firmaAnterior.current = firma;
     const antes = estadoFlip.current;
     estadoFlip.current = null;
-    if (!antes || !grid.current) return;
+    // la página cambió de alto: las animaciones de más abajo recalculan dónde empiezan
+    if (!antes || !grid.current) { ScrollTrigger.refresh(); return; }
     const tarjetas = grid.current.querySelectorAll(".tarjeta");
     gsap.set(tarjetas, { clearProps: "opacity,visibility,transform" });
     Flip.from(antes, {
@@ -56,8 +65,8 @@ export function Catalogo() {
       stagger: 0.012,
       absoluteOnLeave: true,
       onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.45, delay: 0.15 }),
+      onComplete: () => ScrollTrigger.refresh(),
     });
-    ScrollTrigger.refresh();
   }, [firma]);
 
   /* ---- Primera vez: las tarjetas suben por tandas al aparecer ---- */
@@ -65,11 +74,10 @@ export function Catalogo() {
     if (reduceMotion() || !grid.current) return;
     const tarjetas = gsap.utils.toArray<HTMLElement>(grid.current.querySelectorAll(".tarjeta"));
     gsap.set(tarjetas, { autoAlpha: 0, y: 40 });
-    const lotes = ScrollTrigger.batch(tarjetas, {
-      start: "top 95%",
-      once: true,
-      onEnter: (lote) => gsap.to(lote, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: "power3.out", overwrite: true, clearProps: "transform,opacity,visibility" }),
-    });
+    const mostrar = (lote: Element[]) => gsap.to(lote, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: "power3.out", overwrite: true, clearProps: "transform,opacity,visibility" });
+    // si se pasa de largo (salto al final, enlace) igual se muestran, sin esperar a que entren
+    const ya = (lote: Element[]) => gsap.set(lote, { autoAlpha: 1, y: 0, overwrite: true, clearProps: "transform,opacity,visibility" });
+    const lotes = ScrollTrigger.batch(tarjetas, { start: "top 95%", onEnter: mostrar, onEnterBack: mostrar, onLeave: ya, onLeaveBack: () => {} });
     return () => lotes.forEach((t) => t.kill());
   }, []);
 
@@ -173,10 +181,27 @@ export function Catalogo() {
         ref={grid}
         className="relative mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-[clamp(.6rem,1.5vw,1.25rem)] gap-y-[clamp(1.4rem,2.5vw,2.2rem)] max-md:grid-cols-2 max-md:gap-x-2.5 max-md:gap-y-6"
       >
-        {lista.map((p) => (
+        {visibles.map((p) => (
           <Tarjeta key={p.id} p={p} onAbrir={() => abrirFicha(p.id, lista)} />
         ))}
       </div>
+      {faltan > 0 && (
+        <div className="mt-12 grid justify-items-center gap-4 text-center">
+          <p className="text-[.95rem] text-muted-foreground tabular-nums">
+            Viendo {visibles.length} de {lista.length}
+          </p>
+          <div aria-hidden="true" className="h-[3px] w-[min(240px,60vw)] overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-black transition-[width] duration-500 ease-suave" style={{ width: `${(visibles.length / lista.length) * 100}%` }} />
+          </div>
+          <Button
+            variant="outline"
+            className="mt-2 h-12 rounded-full border-[1.5px] border-black bg-transparent px-7 font-semibold text-black hover:bg-black hover:text-white"
+            onClick={() => setTanda((t) => ({ ...t, n: t.n + TANDA }))}
+          >
+            Ver {Math.min(faltan, TANDA)} más
+          </Button>
+        </div>
+      )}
       {!lista.length && (
         <div className="grid justify-items-center gap-4 px-4 py-16 text-center text-muted-foreground">
           <p>Ningún perfume coincide con esos filtros.</p>

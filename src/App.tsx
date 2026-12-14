@@ -1,12 +1,12 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Heart, LayoutGrid, Search, Sparkles } from "lucide-react";
+import { ArrowUp, Heart, LayoutGrid, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TiendaProvider, useTienda } from "@/estado";
-import { TIENDA, reduceMotion, waGeneral } from "@/lib/tienda";
+import { FILTROS_INICIALES, ORIGENES, TIENDA, reduceMotion, waGeneral, type Filtros } from "@/lib/tienda";
 import { Cabecera } from "@/components/Cabecera";
 import { Portada } from "@/components/Portada";
 import { Aromas, Colecciones, Invitacion, ParaQuien, Vistos } from "@/components/Secciones";
@@ -45,22 +45,66 @@ export default function App() {
   );
 }
 
-/** Pie: el nombre de la tienda gigante se desliza al bajar */
+/** Pie: accesos a todo el sitio y el nombre de la tienda gigante, que se desliza al bajar */
 function Pie() {
   const raiz = useRef<HTMLElement>(null);
+  const { cambiarFiltros, irAlCatalogo, abrirTest, setPanelFavs } = useTienda();
   useGSAP(() => {
     if (reduceMotion()) return;
     gsap.fromTo(".js-pie-marca", { xPercent: 8 }, { xPercent: -8, ease: "none", scrollTrigger: { trigger: raiz.current, start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
   }, { scope: raiz });
+
+  const ver = (cambio: Partial<Filtros>) => { cambiarFiltros({ ...FILTROS_INICIALES, ...cambio }); irAlCatalogo(); };
+  const ir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+  const columnas: [string, [string, () => void][]][] = [
+    ["Perfumes", [
+      ["Para ella", () => ver({ genero: "mujer" })],
+      ["Para él", () => ver({ genero: "hombre" })],
+      ["Unisex", () => ver({ genero: "unisex" })],
+      ["Todo el catálogo", () => ver({})],
+    ]],
+    ["Colecciones", Object.entries(ORIGENES).map(([k, o]) => [o.nombre, () => ver({ origen: k })] as [string, () => void])],
+    ["Ayuda", [
+      ["Encuentra tu aroma", () => abrirTest()],
+      ["Cómo pedir", () => ir("pedir")],
+      ["Tus favoritos", () => setPanelFavs(true)],
+    ]],
+  ];
+
   return (
-    <footer ref={raiz} className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-6 overflow-hidden bg-black px-(--margen) pt-16 text-center text-white max-md:pb-[calc(68px+env(safe-area-inset-bottom))]">
-      <p className="max-w-[34ch] text-[1.1rem] text-balance text-white/75">{TIENDA.eslogan}</p>
-      {waGeneral && (
-        <Button asChild className="h-12 rounded-full bg-wa px-6 font-semibold hover:bg-wa/90">
-          <a href={waGeneral} target="_blank" rel="noopener"><IconoWhatsapp />Escríbenos por WhatsApp</a>
-        </Button>
-      )}
-      <p aria-hidden="true" className="js-pie-marca gigante -mb-[.12em] text-[clamp(3rem,12.5vw,13rem)] leading-[.8] whitespace-nowrap text-[#1d1d1d]">
+    <footer ref={raiz} className="overflow-hidden bg-black text-white max-md:pb-[calc(68px+env(safe-area-inset-bottom))]">
+      <div className="contenedor grid grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] gap-x-8 gap-y-10 pt-[clamp(3.5rem,7vw,5.5rem)] pb-12 max-[900px]:grid-cols-3 max-md:grid-cols-2">
+        <div className="grid content-start justify-items-start gap-5 max-[900px]:col-span-full">
+          <p className="ancho max-w-[18ch] text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] font-extrabold text-balance">{TIENDA.eslogan}</p>
+          {waGeneral ? (
+            <Button asChild className="h-12 rounded-full bg-wa px-6 font-semibold hover:bg-wa/90">
+              <a href={waGeneral} target="_blank" rel="noopener"><IconoWhatsapp />Escríbenos por WhatsApp</a>
+            </Button>
+          ) : (
+            <p className="max-w-[34ch] text-white/60">Elige tu perfume y pídelo por WhatsApp, sin carrito ni registros.</p>
+          )}
+        </div>
+        {columnas.map(([titulo, enlaces]) => (
+          <nav key={titulo} aria-label={titulo} className="grid content-start gap-3">
+            <h2 className="mb-1 text-[.9rem] font-semibold text-white/50">{titulo}</h2>
+            {enlaces.map(([t, accion]) => (
+              <button key={t} onClick={accion} className="justify-self-start text-left text-[1.02rem] text-white/85 decoration-white/40 underline-offset-4 transition-colors hover:text-white hover:underline">
+                {t}
+              </button>
+            ))}
+          </nav>
+        ))}
+      </div>
+      <div className="contenedor flex items-center justify-between gap-4 border-t border-white/10 py-5 text-[.88rem] text-white/50">
+        <span>© {new Date().getFullYear()} {TIENDA.nombre}</span>
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" })}
+          className="inline-flex items-center gap-1.5 text-white/70 transition-colors hover:text-white"
+        >
+          Volver arriba <ArrowUp className="size-4" strokeWidth={2} />
+        </button>
+      </div>
+      <p aria-hidden="true" className="js-pie-marca gigante -mb-[.12em] flex justify-center text-[clamp(3rem,12.5vw,13rem)] leading-[.8] whitespace-nowrap text-[#1d1d1d]">
         {TIENDA.nombre}
       </p>
     </footer>

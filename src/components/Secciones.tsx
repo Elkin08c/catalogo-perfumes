@@ -33,7 +33,7 @@ export function ParaQuien() {
   useGSAP(() => {
     if (reduceMotion()) return;
     gsap.from(".js-abanico img", {
-      scrollTrigger: { trigger: raiz.current, start: "top 82%", once: true },
+      scrollTrigger: { trigger: raiz.current, start: "top 82%", toggleActions: "play play play play" },
       y: 60, autoAlpha: 0, duration: 1, stagger: 0.06, ease: "back.out(1.5)",
     });
   }, { scope: raiz });
