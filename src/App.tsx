@@ -122,7 +122,7 @@ function BarraMovil() {
       <button className={boton} onClick={irAlCatalogo}><LayoutGrid strokeWidth={1.7} /><span>Catálogo</span></button>
       <button className={boton} onClick={() => setBuscador(true)}><Search strokeWidth={1.7} /><span>Buscar</span></button>
       <button className={boton} onClick={() => abrirTest()}><Sparkles strokeWidth={1.7} /><span>Mi aroma</span></button>
-      <button className={boton} onClick={() => setPanelFavs(true)}>
+      <button className={boton} onClick={() => setPanelFavs(true)} data-favs-destino="1">
         <Heart strokeWidth={1.7} className={listaFavs.length ? "fill-current" : ""} />
         <span>Favoritos{listaFavs.length > 0 && <b className="font-bold"> {listaFavs.length}</b>}</span>
       </button>

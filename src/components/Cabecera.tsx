@@ -70,7 +70,7 @@ export function Cabecera() {
             Ctrl K
           </kbd>
         </button>
-        <button className={icono} onClick={() => setPanelFavs(true)} aria-label={`Ver favoritos (${listaFavs.length})`}>
+        <button className={icono} onClick={() => setPanelFavs(true)} aria-label={`Ver favoritos (${listaFavs.length})`} data-favs-destino="2">
           <Heart className={cn("size-[22px]", listaFavs.length > 0 && "fill-current")} strokeWidth={1.7} />
           {listaFavs.length > 0 && (
             <span

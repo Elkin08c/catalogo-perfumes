@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useEsCelular } from "@/hooks/use-medida";
 import { useTienda } from "@/estado";
 import {
-  FAMILIAS, FILTROS_INICIALES, MOMENTOS, ORDENES, ORIGENES, PERFUMES, enGenero, fam, filtrar, origenDe, plural, reduceMotion, tituloCatalogo,
+  FAMILIAS, FILTROS_INICIALES, MOMENTOS, NOTAS_POPULARES, ORDENES, ORIGENES, PERFUMES, cercanos, enGenero, fam, filtrar, origenDe, plural, reduceMotion, tituloCatalogo,
   type Filtros,
 } from "@/lib/tienda";
 import { Gota } from "./piezas";
@@ -28,6 +28,7 @@ export function Catalogo() {
   const [texto, setTexto] = useState(filtros.texto);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lista = useMemo(() => filtrar(filtros, favs), [filtros, favs]);
+  const parecidos = useMemo(() => (lista.length ? [] : cercanos(filtros, favs)), [lista, filtros, favs]);
   const grid = useRef<HTMLDivElement>(null);
 
   /* ---- Se muestran por tandas: al cambiar los filtros vuelve a la primera ---- */
@@ -226,9 +227,38 @@ export function Catalogo() {
           </Button>
         </div>
       )}
-      {!lista.length && (
-        <div className="grid justify-items-center gap-4 px-4 py-16 text-center text-muted-foreground">
-          <p>Ningún perfume coincide con esos filtros.</p>
+      {!lista.length && parecidos.length > 0 && (
+        <section aria-labelledby="parecidos-titulo" className="mt-2">
+          <h3 id="parecidos-titulo" className="ancho text-[1.35rem] font-extrabold">Ninguno tiene todo eso junto</h3>
+          <p className="mt-1 text-muted-foreground">Estos tienen parte de lo que buscas:</p>
+          <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-[clamp(.6rem,1.5vw,1.25rem)] gap-y-[clamp(1.4rem,2.5vw,2.2rem)] max-md:grid-cols-2 max-md:gap-x-2.5 max-md:gap-y-6">
+            {parecidos.map((p) => (
+              <Tarjeta key={p.id} p={p} onAbrir={() => abrirFicha(p.id, parecidos)} />
+            ))}
+          </div>
+        </section>
+      )}
+      {!lista.length && !parecidos.length && (
+        <div className="grid justify-items-center gap-5 px-4 py-14 text-center">
+          <p className="text-muted-foreground">
+            {filtros.texto.trim() ? <>No encontramos «{filtros.texto.trim()}» en el catálogo.</> : "Ningún perfume coincide con esos filtros."}
+          </p>
+          {filtros.texto.trim() && (
+            <div className="grid justify-items-center gap-2.5">
+              <p className="text-[.92rem] font-semibold">Prueba con una nota</p>
+              <div className="flex max-w-[34rem] flex-wrap justify-center gap-1.5">
+                {NOTAS_POPULARES.map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => cambiarFiltros({ texto: n })}
+                    className="h-9 rounded-full bg-white px-3.5 text-[.88rem] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-black hover:text-white"
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-black bg-transparent px-6 font-semibold text-black" onClick={() => cambiarFiltros({ ...FILTROS_INICIALES, orden: filtros.orden })}>
             Quitar filtros
           </Button>

@@ -170,8 +170,26 @@ export const FILTROS_INICIALES: Filtros = { genero: "todos", familia: null, marc
 export const MOMENTOS: Record<string, string> = { dia: "De día", noche: "De noche" };
 export const ORDENES: Record<string, string> = { destacados: "Destacados", nombre: "Nombre A–Z", marca: "Marca", "precio-asc": "Precio: menor a mayor", "precio-desc": "Precio: mayor a menor" };
 
+/* ---------- Búsqueda por palabras: "vainilla hombre" o "chocolate menta" en cualquier orden ---------- */
+const VACIAS = new Set(["y", "e", "o", "de", "del", "con", "para", "el", "la", "los", "las", "un", "una", "que", "a", "en"]);
+export const palabrasDe = (t: string) => sinAcentos(t).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 1 && !VACIAS.has(w));
+// palabras con las que la gente busca cada género ("mujer" encuentra los de ella y los unisex)
+const GENERO_BUSQUEDA: Record<string, string> = {
+  mujer: "para ella mujer mujeres dama damas femenino femenina",
+  hombre: "para el hombre hombres caballero caballeros masculino",
+  unisex: "unisex mujer mujeres hombre hombres para ella para el",
+};
+const cacheTexto = new Map<string, string>();
+const textoDe = (p: Perfume) => {
+  let t = cacheTexto.get(p.id);
+  if (!t) cacheTexto.set(p.id, (t = sinAcentos(`${p.nombre} ${p.marca} ${todasLasNotas(p).join(" ")} ${fam(p.familia).nombre} ${GENERO_BUSQUEDA[p.genero] ?? ""}`)));
+  return t;
+};
+// "rosas" también encuentra "rosa"
+const tiene = (texto: string, w: string) => texto.includes(w) || (w.length > 3 && w.endsWith("s") && texto.includes(w.slice(0, -1)));
+
 export function filtrar(f: Filtros, favs: Set<string>) {
-  const q = sinAcentos(f.texto.trim());
+  const ws = palabrasDe(f.texto);
   const lista = PERFUMES.filter((p) => {
     if (!enGenero(p, f.genero)) return false;
     if (f.familia && p.familia !== f.familia) return false;
@@ -179,7 +197,7 @@ export function filtrar(f: Filtros, favs: Set<string>) {
     if (f.origen && origenDe(p) !== f.origen) return false;
     if (f.momento && p.momento !== f.momento && p.momento !== "ambos") return false;
     if (f.soloFav && !favs.has(p.id)) return false;
-    if (q && !sinAcentos(`${p.nombre} ${p.marca} ${todasLasNotas(p).join(" ")} ${fam(p.familia).nombre}`).includes(q)) return false;
+    if (ws.length && !ws.every((w) => tiene(textoDe(p), w))) return false;
     return true;
   });
   const precio = (p: Perfume, si: number) => (tienePrecio(p) ? Number(p.precio) : si);
@@ -190,6 +208,18 @@ export function filtrar(f: Filtros, favs: Set<string>) {
     "precio-desc": (a, b) => precio(b, -1) - precio(a, -1),
   };
   return orden[f.orden] ? [...lista].sort(orden[f.orden]) : lista;
+}
+
+/** Si ninguno tiene todas las palabras: los que tienen más de ellas (con los demás filtros iguales) */
+export function cercanos(f: Filtros, favs: Set<string>, n = 8) {
+  const ws = palabrasDe(f.texto);
+  if (ws.length < 2) return [];
+  return filtrar({ ...f, texto: "" }, favs)
+    .map((p) => ({ p, puntos: ws.filter((w) => tiene(textoDe(p), w)).length }))
+    .filter((x) => x.puntos > 0)
+    .sort((a, b) => b.puntos - a.puntos)
+    .slice(0, n)
+    .map((x) => x.p);
 }
 
 const TITULOS: Record<string, string> = { todos: "Todo el catálogo", mujer: "Para ella", hombre: "Para él", unisex: "Unisex" };

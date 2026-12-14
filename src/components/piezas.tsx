@@ -71,6 +71,38 @@ export function Gota({ color, className }: { color: string; className?: string }
 }
 
 /** Corazón de favoritos: late al guardarlo */
+/**
+ * Al guardar un favorito, una copia chica del frasco vuela en arco hasta el corazón de favoritos
+ * (la barra de abajo en el celular, la cabecera en computadora) y el corazón da un saltito.
+ */
+function volarAFavoritos(desde: HTMLElement) {
+  const foto = desde.closest(".tarjeta, [data-slot=dialog-content], li")?.querySelector<HTMLImageElement>("img.frasco");
+  const destino = [...document.querySelectorAll<HTMLElement>("[data-favs-destino]")]
+    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().width > 0)
+    .sort((a, b) => Number(a.dataset.favsDestino) - Number(b.dataset.favsDestino))[0];
+  if (!foto?.complete || !destino) return;
+  const o = foto.getBoundingClientRect(), d = destino.querySelector("svg")!.getBoundingClientRect();
+  const alto = Math.min(o.height, 150), ancho = alto * (o.width / o.height);
+  const copia = foto.cloneNode() as HTMLImageElement;
+  copia.removeAttribute("class");
+  copia.alt = "";
+  Object.assign(copia.style, {
+    position: "fixed", left: `${o.left + (o.width - ancho) / 2}px`, top: `${o.top + (o.height - alto) / 2}px`,
+    width: `${ancho}px`, height: `${alto}px`, objectFit: "contain", zIndex: "2147483000", pointerEvents: "none", // por encima del aviso de "guardado"
+    filter: "drop-shadow(0 10px 14px rgba(0,0,0,.25))",
+  });
+  document.body.append(copia);
+  const dx = d.left + d.width / 2 - (o.left + o.width / 2), dy = d.top + d.height / 2 - (o.top + o.height / 2);
+  const escala = 22 / alto;
+  gsap.timeline({ onComplete: () => copia.remove() })
+    .to(copia, { y: -26, scale: 1.06, duration: 0.22, ease: "power2.out" }, 0) // se levanta de la tarjeta
+    .to(copia, { x: dx, duration: 0.6, ease: "power2.inOut" }, 0.18)
+    .to(copia, { y: dy, duration: 0.6, ease: "power2.in" }, 0.18) // x suave + y que acelera: un arco
+    .to(copia, { scale: escala, rotation: dx > 0 ? 18 : -18, duration: 0.6, ease: "power2.in" }, 0.18)
+    .to(copia, { autoAlpha: 0, duration: 0.08 }, 0.72)
+    .fromTo(destino.querySelector("svg"), { scale: 1 }, { scale: 1.35, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" }, 0.74);
+}
+
 export function BotonFav({ p, className, ...resto }: { p: Perfume } & ComponentProps<"button">) {
   const { favs, alternarFav } = useTienda();
   const ref = useRef<HTMLButtonElement>(null);
@@ -84,7 +116,10 @@ export function BotonFav({ p, className, ...resto }: { p: Perfume } & ComponentP
       onClick={(e) => {
         e.stopPropagation();
         alternarFav(p.id);
-        if (!on && !reduceMotion()) gsap.fromTo(ref.current!.querySelector("svg"), { scale: 0.6 }, { scale: 1, duration: 0.6, ease: "elastic.out(1.2, 0.4)" });
+        if (!on && !reduceMotion()) {
+          gsap.fromTo(ref.current!.querySelector("svg"), { scale: 0.6 }, { scale: 1, duration: 0.6, ease: "elastic.out(1.2, 0.4)" });
+          volarAFavoritos(ref.current!);
+        }
       }}
       className={cn("grid place-items-center rounded-full transition-colors", className)}
       {...resto}

@@ -1,9 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Share } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, Share, X } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { Perfume } from "@/data/tipos";
@@ -45,6 +45,16 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
   const raiz = useRef<HTMLDivElement>(null);
   const info = useRef<HTMLDivElement>(null);
   const f = fam(p.familia);
+
+  // Celular: al bajar y dejar atrás la foto, aparece arriba una barra con el nombre y para cerrar
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    const contenido = raiz.current!.closest<HTMLElement>("[data-slot=dialog-content]")!;
+    const foto = raiz.current!.firstElementChild!;
+    const io = new IntersectionObserver(([e]) => setMini(e.intersectionRatio < 0.55), { root: contenido, threshold: [0, 0.55, 1] });
+    io.observe(foto);
+    return () => io.disconnect();
+  }, []);
   const pos = lista.findIndex((x) => x.id === id);
   const wa = waPerfume(p);
   const sim = similares(p);
@@ -261,6 +271,26 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
             </TooltipTrigger>
             <TooltipContent>Compartir</TooltipContent>
           </Tooltip>
+        </div>
+      </div>
+
+      {/* Barra corta del celular (va al final del DOM pero se pinta primero: la foto sigue siendo el primer hijo) */}
+      <div className="sticky top-0 z-20 -order-1 h-0 md:hidden">
+        <div
+          inert={!mini}
+          data-on={mini || undefined}
+          className="absolute inset-x-0 top-0 flex -translate-y-full items-center gap-3 border-b border-black/[.06] bg-white/90 py-2 pr-3 pl-4 opacity-0 backdrop-blur-md transition-[translate,opacity] duration-300 ease-suave data-[on]:translate-y-0 data-[on]:opacity-100"
+        >
+          <span className="grid size-10 flex-none rounded-lg bg-celda p-1 [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
+            <Frasco p={p} alt="" />
+          </span>
+          <span className="grid min-w-0 flex-1 leading-tight">
+            <span className="truncate text-[.8rem] text-muted-foreground">{p.marca}</span>
+            <span className="truncate font-bold">{p.nombre}</span>
+          </span>
+          <DialogClose aria-label="Cerrar" className="grid size-10 flex-none place-items-center rounded-full bg-black/[.06]">
+            <X className="size-5" strokeWidth={1.8} />
+          </DialogClose>
         </div>
       </div>
     </div>
