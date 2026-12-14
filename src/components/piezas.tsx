@@ -24,6 +24,10 @@ export function Frasco({ p, className, alt, lazy = true }: { p: Perfume; classNa
       loading={lazy ? "lazy" : undefined}
       decoding="async"
       draggable={false}
+      // aparece suave cuando termina de cargar (si ya estaba en caché, al instante)
+      ref={(img) => { if (img && img.complete && !img.dataset.ok) img.dataset.ok = "ya"; }}
+      onLoad={(e) => { e.currentTarget.dataset.ok ||= "carga"; }}
+      onError={(e) => { e.currentTarget.dataset.ok ||= "ya"; }}
       className={cn("frasco", className)}
     />
   );

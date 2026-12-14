@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -81,6 +81,24 @@ export function Catalogo() {
     return () => lotes.forEach((t) => t.kill());
   }, []);
 
+  /* ---- En el celular la barra se esconde al bajar y vuelve al subir: más espacio para los perfumes ---- */
+  const esCelular = useEsCelular();
+  const [barraOculta, setBarraOculta] = useState(false);
+  useEffect(() => {
+    if (!esCelular) { setBarraOculta(false); return; }
+    let y0 = scrollY;
+    const alMover = () => {
+      const y = scrollY, d = y - y0;
+      if (Math.abs(d) < 12) return;
+      y0 = y;
+      const dentro = (grid.current?.getBoundingClientRect().top ?? 1) < 0; // ya se pasó el inicio del catálogo
+      const escribiendo = document.activeElement?.matches("#catalogo input");
+      setBarraOculta(d > 0 && dentro && !escribiendo);
+    };
+    addEventListener("scroll", alMover, { passive: true });
+    return () => removeEventListener("scroll", alMover);
+  }, [esCelular]);
+
   /* ---- Filtros activos, cada uno con su ✕ ---- */
   const activos: [keyof Filtros, string][] = [];
   if (filtros.soloFav) activos.push(["soloFav", "Tus favoritos"]);
@@ -100,7 +118,13 @@ export function Catalogo() {
       </div>
 
       {/* Barra del catálogo: una sola fila que acompaña al bajar */}
-      <div className="sticky top-(--top-alto) z-20 -mx-(--margen) flex items-center gap-2 bg-background/90 px-(--margen) py-3 backdrop-blur-md max-md:flex-wrap max-md:py-2.5">
+      <div
+        onFocusCapture={() => setBarraOculta(false)}
+        className={cn(
+          "sticky top-(--top-alto) z-20 -mx-(--margen) flex items-center gap-2 bg-background/90 px-(--margen) py-3 backdrop-blur-md transition-[translate,opacity] duration-400 ease-suave max-md:flex-wrap max-md:py-2.5",
+          barraOculta && "pointer-events-none -translate-y-[calc(100%+var(--top-alto))] opacity-0",
+        )}
+      >
         <label className="relative block min-w-0 flex-1 max-md:basis-full">
           <span className="sr-only">Buscar perfume</span>
           <Search className="pointer-events-none absolute top-1/2 left-4 size-[19px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.8} />

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Perfume } from "@/data/tipos";
 import { useTienda } from "@/estado";
 import {
-  DESTACADOS, FAMILIAS, FAMILIAS_CON_PERFUMES, ORIGENES, PERFUMES, deFamilia, elegirPara, enGenero, muestraFamilia,
+  DESTACADOS, FAMILIAS, FAMILIAS_CON_PERFUMES, ORIGENES, PERFUMES, TIENDA, buscarPerfume, deFamilia, elegirPara, enGenero, muestraFamilia,
   notasFrecuentes, origenDe, plural, reduceMotion, tieneTono, varsFamilia, varsTono,
 } from "@/lib/tienda";
 import { Frasco, Gota } from "./piezas";
@@ -38,10 +38,12 @@ export function ParaQuien() {
     });
   }, { scope: raiz });
 
-  const puertas = [["mujer", "Para ella"], ["hombre", "Para él"], ["unisex", "Unisex"]].map(([g, t]) => {
-    const lista = PERFUMES.filter((p) => p.genero === g && p.imagen && tieneTono(p));
+  const puertas = ([["mujer", "Para ella"], ["hombre", "Para él"], ["unisex", "Unisex"]] as const).map(([g, t]) => {
+    // los elegidos en TIENDA.puertas; si faltan, los primeros con foto de ese género
+    const elegidos = (TIENDA.puertas?.[g] || []).map(buscarPerfume).filter((p): p is Perfume => Boolean(p?.imagen));
+    const lista = elegidos.length >= 3 ? elegidos : PERFUMES.filter((p) => p.genero === g && p.imagen && tieneTono(p)).slice(0, 3);
     const n = PERFUMES.filter((p) => (g === "unisex" ? p.genero === "unisex" : enGenero(p, g))).length;
-    return { g, t, n, frascos: [lista[1], lista[0], lista[2]].filter(Boolean), tono: lista[0] };
+    return { g, t, n, frascos: lista.slice(0, 3), tono: lista[1] || lista[0] };
   });
   const giro = ["-rotate-8 translate-y-[4%] group-hover:-rotate-[13deg] group-hover:-translate-x-[6%] group-hover:translate-y-[2%]", "z-[1] h-[82%] w-[40%] group-hover:-translate-y-[4%]", "rotate-8 translate-y-[4%] group-hover:rotate-[13deg] group-hover:translate-x-[6%] group-hover:translate-y-[2%]"];
 
@@ -57,7 +59,7 @@ export function ParaQuien() {
           >
             <span className="js-abanico relative flex aspect-[4/4.4] items-end justify-center overflow-hidden rounded-[22px] bg-celda pb-[10%] transition-colors duration-400 group-hover:bg-celda-h max-md:rounded-2xl">
               {x.frascos.map((p, i) => (
-                <img key={p.id} src={p.imagen} alt="" loading="lazy" className={cn("frasco -mx-[4%] h-[72%] w-[36%] drop-shadow-[0_18px_18px_rgba(0,0,0,.16)] transition-transform duration-500 ease-suave", giro[i])} />
+                <Frasco key={p.id} p={p} alt="" className={cn("-mx-[4%] h-[72%] w-[36%] drop-shadow-[0_18px_18px_rgba(0,0,0,.16)] transition-transform duration-500 ease-suave", giro[i])} />
               ))}
             </span>
             <span className="flex items-baseline justify-between gap-2 px-1 pt-3.5 max-md:flex-col max-md:gap-0 max-md:pt-2">

@@ -97,6 +97,11 @@
 
 /* Los frascos siempre caben enteros en su celda */
 @utility frasco { width: 100%; height: 100%; object-fit: contain; }
+/* Las fotos aparecen suaves al cargar, en vez de saltar de golpe */
+img.frasco:not([data-ok]) { opacity: 0; }
+img.frasco[data-ok="carga"] { animation: aparecer .7s var(--ease-suave) backwards; }
+@keyframes aparecer { from { opacity: 0; filter: blur(10px); scale: .97; } }
+@media (prefers-reduced-motion: reduce) { img.frasco[data-ok="carga"] { animation: none; } }
 
 /* Sombra en el piso, bajo el frasco */
 @utility piso {

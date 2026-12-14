@@ -35,4 +35,5 @@ export interface Tienda {
   eslogan: string;
   ayuda?: [string, string][];
   destacados?: string[];
+  puertas?: Partial<Record<Genero, string[]>>;
 }

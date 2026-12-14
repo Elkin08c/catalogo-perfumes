@@ -19,6 +19,12 @@ export const TIENDA: Tienda = {
     ["No sé cuál elegir, ¿me ayudan?", "Haz el test «Encuentra tu aroma» o cuéntanos por WhatsApp qué perfumes te han gustado antes y te recomendamos."],
   ],
   destacados: ["yara","good-girl","khamrah","xerjoff-naxos","delina","valentino-uomo-born-in-roma","mugler-angel","hawas-for-him","cloud","bad-boy"],
+  // los 3 frascos de cada puerta de «¿Para quién buscas?» (por id). Quedan mejor si son de la misma línea.
+  puertas: {
+    mujer: ["yara-tous", "yara", "yara-candy"],
+    hombre: ["hawas-ice", "hawas-for-him", "hawas-elixir"],
+    unisex: ["xerjoff-erba-pura", "xerjoff-naxos", "xerjoff-erba-gold"],
+  },
 };
 
 /* Familias olfativas: cada una tiene su propia atmósfera

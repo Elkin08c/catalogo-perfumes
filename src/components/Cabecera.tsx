@@ -7,7 +7,7 @@ import { IconoWhatsapp } from "./piezas";
 
 /** Cabecera fija: transparente y clara sobre la portada de color, translúcida en el resto */
 export function Cabecera() {
-  const { listaFavs, setBuscador, setPanelFavs, cambiarFiltros, irAlCatalogo, abrirTest } = useTienda();
+  const { listaFavs, setBuscador, setPanelFavs, filtros, cambiarFiltros, irAlCatalogo, abrirTest } = useTienda();
   const [sobrePortada, setSobrePortada] = useState(true);
 
   useEffect(() => {
@@ -36,9 +36,24 @@ export function Cabecera() {
         {TIENDA.nombre}
       </a>
       <nav aria-label="Principal" className="flex gap-1 max-lg:hidden">
-        <button className={enlace} onClick={() => ir("mujer")}>Mujer</button>
-        <button className={enlace} onClick={() => ir("hombre")}>Hombre</button>
-        <button className={enlace} onClick={() => ir("unisex")}>Unisex</button>
+        {[["mujer", "Mujer"], ["hombre", "Hombre"], ["unisex", "Unisex"]].map(([g, t]) => {
+          // marca qué grupo está mirando el catálogo ahora mismo
+          const on = filtros.genero === g;
+          return (
+            <button
+              key={g}
+              aria-current={on || undefined}
+              onClick={() => ir(g)}
+              className={cn(
+                enlace,
+                "relative after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:origin-center after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-300 after:ease-suave after:content-['']",
+                on && "after:scale-x-100",
+              )}
+            >
+              {t}
+            </button>
+          );
+        })}
         <button className={cn(enlace, "ml-1.5 shadow-[inset_0_0_0_1.5px_currentColor]")} onClick={() => abrirTest()}>
           Encuentra tu aroma
         </button>
