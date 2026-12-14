@@ -1,5 +1,5 @@
 /* Color principal de cada frasco (sacado de su foto). null = frasco sin color: se usa el de su familia. */
-const TONOS = {
+export const TONOS: Record<string, string | null> = {
   "212-men-nyc": null,
   "212-nyc-women": null,
   "212-sexy": "#BE9196",

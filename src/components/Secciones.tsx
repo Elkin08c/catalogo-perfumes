@@ -1,0 +1,323 @@
+import { useRef, useState } from "react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+import { Button } from "@/components/ui/button";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import type { Perfume } from "@/data/tipos";
+import { useTienda } from "@/estado";
+import {
+  DESTACADOS, FAMILIAS, FAMILIAS_CON_PERFUMES, ORIGENES, PERFUMES, deFamilia, elegirPara, enGenero, muestraFamilia,
+  notasFrecuentes, origenDe, plural, reduceMotion, tieneTono, varsFamilia, varsTono,
+} from "@/lib/tienda";
+import { Frasco, Gota } from "./piezas";
+import { Tarjeta } from "./Tarjeta";
+
+export function Bloque({ titulo, id, accion, children, className }: { titulo: string; id: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section aria-labelledby={id} className={cn("contenedor pt-[clamp(3.5rem,8vw,6.5rem)]", className)}>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id={id} className="titulo-bloque">{titulo}</h2>
+        {accion}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/* ---------- ¿Para quién buscas? ---------- */
+export function ParaQuien() {
+  const { cambiarFiltros, irAlCatalogo } = useTienda();
+  const raiz = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    if (reduceMotion()) return;
+    gsap.from(".js-abanico img", {
+      scrollTrigger: { trigger: raiz.current, start: "top 82%", once: true },
+      y: 60, autoAlpha: 0, duration: 1, stagger: 0.06, ease: "back.out(1.5)",
+    });
+  }, { scope: raiz });
+
+  const puertas = [["mujer", "Para ella"], ["hombre", "Para él"], ["unisex", "Unisex"]].map(([g, t]) => {
+    const lista = PERFUMES.filter((p) => p.genero === g && p.imagen && tieneTono(p));
+    const n = PERFUMES.filter((p) => (g === "unisex" ? p.genero === "unisex" : enGenero(p, g))).length;
+    return { g, t, n, frascos: [lista[1], lista[0], lista[2]].filter(Boolean), tono: lista[0] };
+  });
+  const giro = ["-rotate-8 translate-y-[4%] group-hover:-rotate-[13deg] group-hover:-translate-x-[6%] group-hover:translate-y-[2%]", "z-[1] h-[82%] w-[40%] group-hover:-translate-y-[4%]", "rotate-8 translate-y-[4%] group-hover:rotate-[13deg] group-hover:translate-x-[6%] group-hover:translate-y-[2%]"];
+
+  return (
+    <Bloque titulo="¿Para quién buscas?" id="para-titulo">
+      <div ref={raiz} className="grid grid-cols-3 gap-[clamp(.5rem,1.5vw,1.25rem)]">
+        {puertas.map((x) => (
+          <button
+            key={x.g}
+            style={x.tono ? varsTono(x.tono) : undefined}
+            onClick={() => { cambiarFiltros({ genero: x.g, soloFav: false, marca: null, familia: null, origen: null, momento: null }); irAlCatalogo(); }}
+            className="group grid text-left"
+          >
+            <span className="js-abanico relative flex aspect-[4/4.4] items-end justify-center overflow-hidden rounded-[22px] bg-celda pb-[10%] transition-colors duration-400 group-hover:bg-celda-h max-md:rounded-2xl">
+              {x.frascos.map((p, i) => (
+                <img key={p.id} src={p.imagen} alt="" loading="lazy" className={cn("frasco -mx-[4%] h-[72%] w-[36%] drop-shadow-[0_18px_18px_rgba(0,0,0,.16)] transition-transform duration-500 ease-suave", giro[i])} />
+              ))}
+            </span>
+            <span className="flex items-baseline justify-between gap-2 px-1 pt-3.5 max-md:flex-col max-md:gap-0 max-md:pt-2">
+              <span className="ancho text-[clamp(1rem,2vw,1.5rem)] font-bold">{x.t}</span>
+              <span className="text-[.9rem] text-muted-foreground max-md:text-[.8rem]">{x.n} perfumes</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </Bloque>
+  );
+}
+
+/* ---------- Riel de tarjetas con flechas ---------- */
+export function Riel({ lista, chica = false, onAbrir }: { lista: Perfume[]; chica?: boolean; onAbrir: (p: Perfume) => void }) {
+  return (
+    <Carousel opts={{ align: "start", dragFree: true }} className="group/riel">
+      <CarouselContent className="-ml-[clamp(.6rem,1.5vw,1.25rem)] pb-2">
+        {lista.map((p) => (
+          <CarouselItem
+            key={p.id}
+            className={cn(
+              "pl-[clamp(.6rem,1.5vw,1.25rem)]",
+              chica ? "basis-[38%] sm:basis-1/4 lg:basis-[14%]" : "basis-[62%] sm:basis-1/3 lg:basis-1/4",
+            )}
+          >
+            <Tarjeta p={p} chica={chica} onAbrir={() => onAbrir(p)} />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious className="top-[38%] left-3 size-11 border-0 bg-white shadow-md disabled:hidden max-md:hidden" />
+      <CarouselNext className="top-[38%] right-3 size-11 border-0 bg-white shadow-md disabled:hidden max-md:hidden" />
+    </Carousel>
+  );
+}
+
+/* ---------- Colecciones por origen ---------- */
+const PESTANAS = [
+  { k: "destacados", t: "Los más pedidos", lista: () => DESTACADOS },
+  ...Object.entries(ORIGENES).map(([k, o]) => ({ k, t: o.nombre, lista: () => PERFUMES.filter((p) => origenDe(p) === k) })),
+];
+export function Colecciones() {
+  const { abrirFicha, cambiarFiltros, irAlCatalogo } = useTienda();
+  const [k, setK] = useState("destacados");
+  const pestana = PESTANAS.find((x) => x.k === k)!;
+  const lista = pestana.lista();
+  return (
+    <Bloque
+      titulo="Colecciones"
+      id="col-titulo"
+      accion={
+        <Tabs value={k} onValueChange={setK} className="max-w-full">
+          <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-white p-1">
+            {PESTANAS.map((x) => (
+              <TabsTrigger key={x.k} value={x.k} className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-black data-[state=active]:text-white data-[state=active]:shadow-none">
+                {x.t}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      }
+    >
+      <Riel key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} />
+      <Button
+        variant="outline"
+        className="mt-4 h-12 rounded-full border-[1.5px] border-black bg-transparent px-6 font-semibold hover:bg-black hover:text-white"
+        onClick={() => {
+          cambiarFiltros({ genero: "todos", familia: null, marca: null, soloFav: false, momento: null, origen: k === "destacados" ? null : k });
+          irAlCatalogo();
+        }}
+      >
+        {k === "destacados" ? "Ver todo el catálogo" : `Ver los ${lista.length} perfumes ${k === "nicho" ? "de nicho" : pestana.t.toLowerCase()}`}
+      </Button>
+    </Bloque>
+  );
+}
+
+/* ---------- Explora por aroma ---------- */
+export function Aromas() {
+  const { abrirFicha, cambiarFiltros, irAlCatalogo } = useTienda();
+  const [k, setK] = useState(FAMILIAS_CON_PERFUMES.includes("gourmand") ? "gourmand" : FAMILIAS_CON_PERFUMES[0]);
+  const panel = useRef<HTMLDivElement>(null);
+  const f = FAMILIAS[k], total = deFamilia(k).length;
+
+  // Los frascos de la familia nueva suben en cascada
+  useGSAP(() => {
+    if (reduceMotion()) return;
+    gsap.fromTo(".js-aroma-frasco", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.06, ease: "power3.out" });
+    gsap.fromTo(".js-aroma-texto > *", { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.04, ease: "power2.out" });
+  }, { scope: panel, dependencies: [k] });
+
+  const mover = (paso: number) => {
+    const i = (FAMILIAS_CON_PERFUMES.indexOf(k) + paso + FAMILIAS_CON_PERFUMES.length) % FAMILIAS_CON_PERFUMES.length;
+    setK(FAMILIAS_CON_PERFUMES[i]);
+    document.getElementById(`tab-${FAMILIAS_CON_PERFUMES[i]}`)?.focus();
+  };
+
+  return (
+    <Bloque titulo="Explora por aroma" id="aromas-titulo">
+      <div className="grid grid-cols-[minmax(250px,.75fr)_2fr] gap-[clamp(1rem,3vw,2.5rem)] max-lg:grid-cols-1">
+        <div
+          role="tablist"
+          aria-label="Familias de aroma"
+          aria-orientation="vertical"
+          onKeyDown={(e) => {
+            if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
+            e.preventDefault();
+            mover(e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1);
+          }}
+          className="sin-barra flex flex-col border-t border-border max-lg:-mx-(--margen) max-lg:flex-row max-lg:gap-1.5 max-lg:overflow-x-auto max-lg:border-0 max-lg:px-(--margen)"
+        >
+          {FAMILIAS_CON_PERFUMES.map((x) => {
+            const sel = x === k;
+            return (
+              <button
+                key={x}
+                id={`tab-${x}`}
+                role="tab"
+                aria-selected={sel}
+                aria-controls="aromas-panel"
+                tabIndex={sel ? 0 : -1}
+                onClick={() => setK(x)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setK(x)}
+                className={cn(
+                  "group/aroma ancho grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-4 text-left text-[clamp(1.05rem,1.6vw,1.35rem)] font-bold text-[#8a8984] transition-[color,padding] duration-300 ease-suave hover:text-black",
+                  sel && "pl-3.5 text-black",
+                  "max-lg:flex-none max-lg:gap-2 max-lg:rounded-full max-lg:border-0 max-lg:px-4 max-lg:py-2.5 max-lg:text-[.95rem] max-lg:text-black max-lg:shadow-[inset_0_0_0_1px_var(--border)]",
+                  sel && "max-lg:bg-black max-lg:pl-4 max-lg:text-white max-lg:shadow-none",
+                )}
+              >
+                <Gota color={FAMILIAS[x].luz} className={cn("size-3 transition-transform duration-300 max-lg:size-2.5", sel && "scale-160 max-lg:scale-100")} />
+                <span>{FAMILIAS[x].nombre}</span>
+                <span className={cn("text-[.85rem] font-medium tabular-nums [font-stretch:100%]", sel ? "max-lg:text-white/65" : "max-lg:text-muted-foreground")}>{deFamilia(x).length}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          ref={panel}
+          id="aromas-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${k}`}
+          style={varsFamilia(k)}
+          className="relative grid min-h-[540px] grid-rows-[auto_1fr] gap-6 overflow-hidden rounded-[28px] bg-(--c) p-[clamp(1.3rem,3vw,2.4rem)] text-(--t) transition-colors duration-600 ease-suave max-lg:min-h-0 max-md:rounded-[22px]"
+        >
+          <div className="js-aroma-texto grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-1 max-md:grid-cols-1">
+            <h3 className="ancho text-[clamp(2rem,4vw,3.2rem)] leading-none font-extrabold tracking-[-.02em]">{f.nombre}</h3>
+            <p className="col-start-1 text-[1.1rem] text-[color-mix(in_srgb,var(--t)_75%,#000)]">{f.frase}</p>
+            <p className="col-start-1 mt-4 text-[.85rem] font-semibold text-[color-mix(in_srgb,var(--t)_85%,#000)]">Las notas que más se repiten</p>
+            <p className="col-start-1 mt-1.5 flex flex-wrap gap-1.5">
+              {notasFrecuentes(k).map((n) => (
+                <span key={n} className="rounded-full bg-white/55 px-3 py-1 text-[.88rem] text-[#2a2826]">{n}</span>
+              ))}
+            </p>
+            <Button
+              className="col-start-2 row-span-2 row-start-1 h-12 rounded-full px-6 font-semibold max-md:order-last max-md:col-start-1 max-md:row-auto max-md:mt-4 max-md:justify-self-start"
+              onClick={() => { cambiarFiltros({ genero: "todos", familia: k, marca: null, origen: null, momento: null, soloFav: false }); irAlCatalogo(); }}
+            >
+              Ver {plural(total, "perfume", "perfumes")}
+            </Button>
+          </div>
+          <div className="grid grid-cols-5 items-end gap-[clamp(.4rem,1.2vw,1rem)] max-md:sin-barra max-md:-mx-[1.3rem] max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:px-[1.3rem] max-md:pb-1">
+            {muestraFamilia(k, 5).map((p) => (
+              <button
+                key={p.id}
+                onClick={() => abrirFicha(p.id, deFamilia(k))}
+                aria-label={`Ver ${p.nombre} de ${p.marca}`}
+                className="js-aroma-frasco group/fr grid justify-items-center gap-2 text-center max-md:flex-[0_0_112px]"
+              >
+                <span className="grid h-[clamp(150px,19vw,250px)] w-full transition-transform duration-450 ease-suave [grid-template:minmax(0,1fr)/minmax(0,1fr)] group-hover/fr:-translate-y-2.5 max-md:h-[150px]">
+                  <Frasco p={p} alt="" className="object-bottom drop-shadow-[0_16px_16px_rgba(0,0,0,.18)]" />
+                </span>
+                <span className="text-[.85rem] leading-tight font-semibold text-[#2a2826]">{p.nombre}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Bloque>
+  );
+}
+
+/* ---------- Invitación al test: la primera pregunta ya está en la página ---------- */
+export function Invitacion() {
+  const { abrirTest } = useTienda();
+  const [activo, setActivo] = useState<string | null>(null);
+  const cartas = (
+    [["mujer", "Para ella"], ["unisex", "Unisex"], ["hombre", "Para él"]] as const
+  ).map(([g, t]) => ({ g, t, p: elegirPara(g) }));
+  const pos: Record<string, string> = {
+    mujer: "[--x:-158px] [--r:-9deg] max-md:[--x:-104px]",
+    unisex: "[--y:-24px] z-[2]",
+    hombre: "[--x:158px] [--r:9deg] max-md:[--x:104px]",
+  };
+  const cartaDe: Record<string, string> = { mujer: "mujer", hombre: "hombre", todos: "unisex" };
+
+  return (
+    <section className="contenedor pt-[clamp(3.5rem,8vw,6.5rem)]">
+      <div className="relative grid grid-cols-[1.1fr_1fr] items-center gap-8 overflow-hidden rounded-[28px] bg-black p-[clamp(2rem,5vw,4rem)] text-white max-md:grid-cols-1 max-md:gap-4 max-md:rounded-[22px]">
+        <div>
+          <h2 className="ancho mb-3 text-[clamp(2rem,4vw,3.4rem)] leading-none font-extrabold tracking-[-.02em] text-balance">¿No sabes cuál elegir?</h2>
+          <p className="max-w-[34ch] text-[1.05rem] text-white/70">Cuatro preguntas y te mostramos los perfumes que van contigo.</p>
+          <p id="invitacion-pregunta" className="mt-8 mb-3.5 text-[1.15rem] font-bold">Empecemos: ¿para quién es el perfume?</p>
+          <div role="group" aria-labelledby="invitacion-pregunta" className="flex flex-wrap gap-2.5">
+            {[["mujer", "Para ella"], ["hombre", "Para él"], ["todos", "Me da igual"]].map(([g, t]) => (
+              <button
+                key={g}
+                onPointerEnter={() => setActivo(cartaDe[g])}
+                onFocus={() => setActivo(cartaDe[g])}
+                onPointerLeave={() => setActivo(null)}
+                onBlur={() => setActivo(null)}
+                onClick={() => abrirTest({ genero: g })}
+                className="min-h-[52px] rounded-full px-6 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.45)] transition-colors focus-visible:bg-white focus-visible:text-black focus-visible:outline-white max-md:flex-auto [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-black"
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div aria-hidden="true" className="relative h-[380px] max-md:h-[250px]">
+          {cartas.map((c) => {
+            const on = activo === c.g;
+            return (
+              <div
+                key={c.g}
+                style={varsTono(c.p)}
+                className={cn(
+                  "absolute bottom-0 left-1/2 z-[1] grid w-[205px] origin-[50%_120%] gap-0.5 rounded-[20px] bg-white p-3 pb-3.5 text-black shadow-[0_24px_50px_rgba(0,0,0,.5)] transition-[transform,box-shadow] duration-550 ease-suave max-md:bottom-6 max-md:w-[118px] max-md:rounded-2xl max-md:p-2",
+                  "[--r:0deg] [--s:1] [--x:0px] [--y:0px] [transform:translateX(calc(-50%_+_var(--x)))_translateY(var(--y))_rotate(var(--r))_scale(var(--s))]",
+                  pos[c.g],
+                  activo && !on && "[--s:.94]",
+                  on && "z-[3] shadow-[0_34px_60px_rgba(0,0,0,.6)] [--r:0deg] [--s:1.08] [--y:-46px]",
+                )}
+              >
+                <span className="mb-2 grid aspect-square rounded-[14px] bg-celda p-[12%] [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
+                  <Frasco p={c.p} alt="" className="drop-shadow-[0_10px_10px_rgba(0,0,0,.15)]" />
+                </span>
+                <span className="text-[.78rem] font-semibold text-acento">{c.t}</span>
+                <span className="ancho text-[.98rem] leading-tight font-bold max-md:text-[.8rem]">{c.p.nombre}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Vistos hace poco ---------- */
+export function Vistos() {
+  const { vistos, borrarVistos, abrirFicha } = useTienda();
+  if (vistos.length < 2) return null;
+  return (
+    <Bloque
+      titulo="Vistos hace poco"
+      id="vistos-titulo"
+      accion={<button onClick={borrarVistos} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black">Borrar historial</button>}
+    >
+      <Riel chica lista={vistos} onAbrir={(p) => abrirFicha(p.id, vistos)} />
+    </Bloque>
+  );
+}

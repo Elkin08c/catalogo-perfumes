@@ -3,7 +3,9 @@
    Aquí se agregan / editan los perfumes. Nada más hay que tocar.
    ========================================================= */
 
-const TIENDA = {
+import type { Familia, Perfume, Tienda } from "./tipos";
+
+export const TIENDA: Tienda = {
   nombre: "Jonnas Perfum",            // nombre de tu tienda
   whatsapp: "",                       // Pon aquí tu número comercial con código de país, entre comillas.
   moneda: "$",
@@ -21,7 +23,7 @@ const TIENDA = {
 
 /* Familias olfativas: cada una tiene su propia atmósfera
    (colores de luz, partículas animadas y textura). */
-const FAMILIAS = {
+export const FAMILIAS: Record<string, Familia> = {
   floral:    { nombre: "Floral",           luz: "#F6C9D6", tinta: "#B23A66", particula: "petalo",  frase: "Pétalos, polvo de rosa y jazmín" },
   frutal:    { nombre: "Frutal",           luz: "#FFD0B5", tinta: "#D2502C", particula: "gota",    frase: "Jugoso, brillante, comestible" },
   gourmand:  { nombre: "Gourmand",         luz: "#F0D6BC", tinta: "#8A5530", particula: "gota",    frase: "Vainilla, caramelo y cacao" },
@@ -36,13 +38,13 @@ const FAMILIAS = {
    PERFUMES
    - genero: "mujer" | "hombre" | "unisex"
    - familia: una de las claves de FAMILIAS
-   - imagen: ruta a la foto (ej: "img/mujer/nombre.webp"). Si está vacía
+   - imagen: ruta a la foto (ej: "img/perfumes/nombre.webp"). Si está vacía
      se dibuja un frasco de muestra con los colores de su familia.
    - intensidad / duracion / estela: de 1 a 5
    - momento: "dia" | "noche" | "ambos"
    - demo: true = ficha de ejemplo (se borra cuando lleguen las fotos reales)
    --------------------------------------------------------- */
-const PERFUMES = [
+export const PERFUMES: Perfume[] = [
   {
     id: "yara",
     nombre: "Yara",

@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =========================================================
+   CADA FRASCO, SU MUNDO
+   La página es una galería neutra y clara. El color lo pone cada
+   perfume: sale de su propio frasco y tiñe la portada, su tarjeta y su ficha.
+   ========================================================= */
+:root {
+  --radius: 1.25rem;
+
+  --background: #EDEDEA;          /* niebla */
+  --foreground: #000000;
+  --card: #FFFFFF;
+  --card-foreground: #000000;
+  --popover: #FFFFFF;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #000000;
+  --muted: #E3E2DE;
+  --muted-foreground: #5C5B57;
+  --accent: #E3E2DE;
+  --accent-foreground: #000000;
+  --destructive: #B4291F;
+  --border: #D3D2CC;
+  --input: #D3D2CC;
+  --ring: #000000;
+  --wa: #0F8A47;
+
+  /* color del perfume activo (lo cambia cada componente) */
+  --fondo: #3a2a20;
+  --gigante: #4c382b;
+  --celda: #e8e2da;
+  --celda-h: #ddd4c8;
+  --acento: #8a5a35;
+
+  --top-alto: 64px;
+  --margen: clamp(1rem, 4vw, 3rem);
+}
+
+@theme inline {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 10px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-wa: var(--wa);
+  --color-fondo: var(--fondo);
+  --color-gigante: var(--gigante);
+  --color-celda: var(--celda);
+  --color-celda-h: var(--celda-h);
+  --color-acento: var(--acento);
+  --ease-suave: cubic-bezier(.2, .7, .2, 1);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-alto) + 8px); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground antialiased; font-size: 1rem; line-height: 1.55; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+/* Tipografía: Archivo ancha para títulos */
+@utility ancho { font-stretch: 112%; }
+@utility ancho-max { font-stretch: 125%; }
+@utility titulo-bloque { font-weight: 800; font-stretch: 112%; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -.02em; }
+@utility gigante {
+  font-weight: 900; font-stretch: 125%; text-transform: uppercase; line-height: .82; letter-spacing: -.03em;
+  overflow-wrap: anywhere; user-select: none; pointer-events: none;
+}
+@utility sin-barra { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility contenedor { max-width: 1360px; margin-inline: auto; padding-inline: var(--margen); }
+
+/* Los frascos siempre caben enteros en su celda */
+@utility frasco { width: 100%; height: 100%; object-fit: contain; }
+
+/* Sombra en el piso, bajo el frasco */
+@utility piso {
+  &::after {
+    content: ""; position: absolute; left: 28%; right: 28%; bottom: 10.5%; height: 5%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.26), rgba(0,0,0,0));
+    transition: transform .5s var(--ease-suave), opacity .5s;
+  }
+}
+
+/* Puntos de escribiendo en el chat */
+@keyframes punto { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* Los avisos (deshacer, ver favoritos) se pueden tocar aunque haya una ventana abierta */
+[data-sonner-toaster] { pointer-events: auto; }
