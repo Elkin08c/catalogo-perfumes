@@ -2,7 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Perfume } from "@/data/tipos";
-import { FILTROS_INICIALES, PERFUMES, buscarPerfume, reduceMotion, type Filtros, type Respuestas } from "@/lib/tienda";
+import { FILTROS_INICIALES, PERFUMES, buscarPerfume, type Filtros, type Respuestas } from "@/lib/tienda";
+import { irA } from "@/lib/suave";
 
 /* El navegador puede bloquear el guardado (modo privado, visores embebidos): la página funciona igual sin él */
 const leer = (k: string): string[] => {
@@ -117,7 +118,7 @@ export function TiendaProvider({ children }: { children: ReactNode }) {
   }, [abrirFicha]);
 
   const irAlCatalogo = useCallback(() => {
-    document.getElementById("catalogo")?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+    irA("catalogo");
   }, []);
 
   const valor: Estado = {

@@ -16,8 +16,10 @@ import { Ficha } from "@/components/Ficha";
 import { Test } from "@/components/Test";
 import { BuscadorRapido, PanelFavoritos } from "@/components/Paneles";
 import { IconoWhatsapp } from "@/components/piezas";
+import { irA, useDesplazamientoSuave } from "@/lib/suave";
 
 export default function App() {
+  useDesplazamientoSuave();
   return (
     <TiendaProvider>
       <TooltipProvider delayDuration={250}>
@@ -55,7 +57,7 @@ function Pie() {
   }, { scope: raiz });
 
   const ver = (cambio: Partial<Filtros>) => { cambiarFiltros({ ...FILTROS_INICIALES, ...cambio }); irAlCatalogo(); };
-  const ir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+  const ir = (id: string) => irA(id);
   const columnas: [string, [string, () => void][]][] = [
     ["Perfumes", [
       ["Para ella", () => ver({ genero: "mujer" })],
@@ -98,7 +100,7 @@ function Pie() {
       <div className="contenedor flex items-center justify-between gap-4 border-t border-white/10 py-5 text-[.88rem] text-white/50">
         <span>© {new Date().getFullYear()} {TIENDA.nombre}</span>
         <button
-          onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" })}
+          onClick={() => irA(0)}
           className="inline-flex items-center gap-1.5 text-white/70 transition-colors hover:text-white"
         >
           Volver arriba <ArrowUp className="size-4" strokeWidth={2} />

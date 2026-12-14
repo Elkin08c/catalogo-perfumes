@@ -37,6 +37,15 @@ function hexHsl(hex: string): [number, number, number] {
   return [h * 60, s, l];
 }
 const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+/** Luminancia relativa (WCAG) de un color HSL; redondea igual que hsl() para medir el color que se pinta */
+function luz(h: number, s: number, l: number) {
+  s = Math.round(s * 100) / 100; l = Math.round(l * 100) / 100; h = Math.round(h);
+  const k = (n: number) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const c = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(c(0)) + 0.7152 * lin(c(8)) + 0.0722 * lin(c(4));
+}
+const contraste = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 export const claveImg = (p: Perfume) => (p.imagen || "").split("/").pop()!.replace(/\.\w+$/, "");
 export const tieneTono = (p: Perfume) => Boolean(TONOS[claveImg(p)]);
 
@@ -46,12 +55,16 @@ export function tono(p: Perfume): Tono {
   const hecho = cacheTono.get(p.id);
   if (hecho) return hecho;
   const [h, s] = hexHsl(TONOS[claveImg(p)] || fam(p.familia).tinta);
+  // el acento (texto chico sobre la tarjeta) baja de luz hasta leerse bien: 4.5:1 incluso sobre el color de hover
+  const sa = Math.min(Math.max(s, 0.25), 0.6), fondoH = luz(h, Math.min(s, 0.4), 0.85);
+  let la = 0.4;
+  while (la > 0.15 && contraste(luz(h, sa, la), fondoH) < 4.6) la -= 0.01; // 4.6: margen por redondeo del navegador
   const t: Tono = {
     fondo: hsl(h, Math.min(s, 0.5), 0.2), // portada y ficha
     gigante: hsl(h, Math.min(s, 0.45), 0.28), // nombre gigante sobre el fondo
     celda: hsl(h, Math.min(s, 0.3), 0.9), // tarjeta
     "celda-h": hsl(h, Math.min(s, 0.4), 0.85),
-    acento: hsl(h, Math.min(Math.max(s, 0.25), 0.6), 0.4),
+    acento: hsl(h, sa, la),
   };
   cacheTono.set(p.id, t);
   return t;

@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Panel } from "./Panel";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useEsCelular } from "@/hooks/use-medida";
@@ -273,15 +273,24 @@ function PanelFiltros({ abierto, setAbierto, total }: { abierto: boolean; setAbi
   PERFUMES.filter((p) => enGenero(p, filtros.genero) && (!filtros.origen || origenDe(p) === filtros.origen)).forEach((p) => (marcas[p.marca] = (marcas[p.marca] || 0) + 1));
 
   return (
-    <Sheet open={abierto} onOpenChange={setAbierto}>
-      <SheetContent
-        side={celular ? "bottom" : "right"}
-        className={cn("gap-0 bg-white p-0", celular ? "max-h-[88dvh] rounded-t-3xl" : "w-[min(440px,100vw)]! max-w-none! rounded-l-3xl")}
-      >
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="ancho text-2xl font-extrabold">Filtros</SheetTitle>
-          <SheetDescription className="sr-only">Elige colección, aroma, momento y marca</SheetDescription>
-        </SheetHeader>
+    <Panel
+      abierto={abierto}
+      cambiar={setAbierto}
+      titulo="Filtros"
+      descripcion="Elige colección, aroma, momento y marca"
+      descripcionOculta
+      pieClassName="grid grid-cols-[auto_1fr]"
+      pie={
+        <>
+          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-black px-5 font-semibold" onClick={() => cambiarFiltros(SIN_FILTROS)}>
+            Quitar filtros
+          </Button>
+          <Button className="h-12 rounded-full font-semibold" disabled={!total} onClick={() => { setAbierto(false); irAlCatalogo(); }}>
+            {total ? `Ver ${plural(total, "perfume", "perfumes")}` : "Ningún perfume con estos filtros"}
+          </Button>
+        </>
+      }
+    >
         <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
           <Grupo titulo="Colección">
             {Object.entries(ORIGENES).map(([k, o]) => (
@@ -319,15 +328,6 @@ function PanelFiltros({ abierto, setAbierto, total }: { abierto: boolean; setAbi
             </Grupo>
           )}
         </div>
-        <SheetFooter className="grid grid-cols-[auto_1fr] gap-2.5 border-t border-border px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-black px-5 font-semibold" onClick={() => cambiarFiltros(SIN_FILTROS)}>
-            Quitar filtros
-          </Button>
-          <Button className="h-12 rounded-full font-semibold" disabled={!total} onClick={() => { setAbierto(false); irAlCatalogo(); }}>
-            {total ? `Ver ${plural(total, "perfume", "perfumes")}` : "Ningún perfume con estos filtros"}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+    </Panel>
   );
 }

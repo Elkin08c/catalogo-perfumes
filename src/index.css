@@ -43,7 +43,7 @@
 }
 
 @theme inline {
-  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 10px);
   --radius-md: calc(var(--radius) - 6px);
   --radius-lg: calc(var(--radius) - 2px);
@@ -82,6 +82,7 @@
   button { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html.lenis { scroll-behavior: auto; } /* con Lenis el suavizado lo hace él */
 }
 
 /* Tipografía: Archivo ancha para títulos */

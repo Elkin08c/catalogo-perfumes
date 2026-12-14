@@ -4,7 +4,7 @@ import { Heart, Sparkles, X } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Panel } from "./Panel";
 import { cn } from "@/lib/utils";
 import type { Perfume } from "@/data/tipos";
 import { useTienda } from "@/estado";
@@ -151,12 +151,25 @@ export function PanelFavoritos() {
   const n = listaFavs.length;
   const wa = n ? waLink(mensajeVarios(listaFavs)) : null;
   return (
-    <Sheet open={panelFavs} onOpenChange={setPanelFavs}>
-      <SheetContent className="w-[min(420px,100vw)]! max-w-none! gap-0 rounded-l-3xl bg-white p-0 max-md:rounded-none">
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="ancho text-2xl font-extrabold">Tus favoritos</SheetTitle>
-          <SheetDescription>{n ? `${n} ${n === 1 ? "perfume guardado" : "perfumes guardados"} en este navegador` : "Guarda los que te gusten con el corazón"}</SheetDescription>
-        </SheetHeader>
+    <Panel
+      abierto={panelFavs}
+      cambiar={setPanelFavs}
+      titulo="Tus favoritos"
+      descripcion={n ? `${n} ${n === 1 ? "perfume guardado" : "perfumes guardados"} en este navegador` : "Guarda los que te gusten con el corazón"}
+      pie={n > 0 && (
+        <>
+          {wa && (
+            <Button asChild className="h-12 rounded-full bg-wa font-semibold hover:bg-wa/90">
+              <a href={wa} target="_blank" rel="noopener"><IconoWhatsapp />{n === 1 ? "Pedir mi favorito" : `Pedir los ${n}`} por WhatsApp</a>
+            </Button>
+          )}
+          <Button variant={wa ? "outline" : "default"} className="h-12 rounded-full font-semibold" onClick={() => { setPanelFavs(false); cambiarFiltros({ soloFav: true }); setTimeout(irAlCatalogo, 50); }}>
+            Verlos en el catálogo
+          </Button>
+          {!hayWhatsapp && <p className="text-center text-[.82rem] text-muted-foreground">Pronto podrás enviarlos directo por WhatsApp desde aquí.</p>}
+        </>
+      )}
+    >
         {n ? (
           <ul className="flex-1 overflow-y-auto overscroll-contain px-3 py-2">
             {listaFavs.map((p) => (
@@ -177,26 +190,12 @@ export function PanelFavoritos() {
             ))}
           </ul>
         ) : (
-          <div className="grid flex-1 place-content-center justify-items-center gap-4 px-8 text-center">
+          <div className="grid flex-1 place-content-center justify-items-center gap-4 px-8 py-10 text-center">
             <span className="grid size-16 place-items-center rounded-full bg-background"><Heart className="size-7" strokeWidth={1.5} /></span>
             <p className="max-w-[28ch] text-muted-foreground">Toca el corazón de cualquier perfume y aparecerá aquí para pedirlo cuando quieras.</p>
             <Button className="h-12 rounded-full px-6 font-semibold" onClick={() => { setPanelFavs(false); irAlCatalogo(); }}>Ver el catálogo</Button>
           </div>
         )}
-        {n > 0 && (
-          <SheetFooter className="gap-2.5 border-t border-border px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            {wa && (
-              <Button asChild className="h-12 rounded-full bg-wa font-semibold hover:bg-wa/90">
-                <a href={wa} target="_blank" rel="noopener"><IconoWhatsapp />{n === 1 ? "Pedir mi favorito" : `Pedir los ${n}`} por WhatsApp</a>
-              </Button>
-            )}
-            <Button variant={wa ? "outline" : "default"} className="h-12 rounded-full font-semibold" onClick={() => { setPanelFavs(false); cambiarFiltros({ soloFav: true }); setTimeout(irAlCatalogo, 50); }}>
-              Verlos en el catálogo
-            </Button>
-            {!hayWhatsapp && <p className="text-center text-[.82rem] text-muted-foreground">Pronto podrás enviarlos directo por WhatsApp desde aquí.</p>}
-          </SheetFooter>
-        )}
-      </SheetContent>
-    </Sheet>
+    </Panel>
   );
 }

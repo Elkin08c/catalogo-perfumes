@@ -114,7 +114,7 @@ export function Colecciones() {
         <Tabs value={k} onValueChange={setK} className="max-w-full">
           <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-white p-1">
             {PESTANAS.map((x) => (
-              <TabsTrigger key={x.k} value={x.k} className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-black data-[state=active]:text-white data-[state=active]:shadow-none">
+              <TabsTrigger key={x.k} value={x.k} aria-controls="col-panel" className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-black data-[state=active]:text-white data-[state=active]:shadow-none">
                 {x.t}
               </TabsTrigger>
             ))}
@@ -122,7 +122,9 @@ export function Colecciones() {
         </Tabs>
       }
     >
-      <Riel key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} />
+      <div id="col-panel" role="tabpanel" aria-label={pestana.t}>
+        <Riel key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} />
+      </div>
       <Button
         variant="outline"
         className="mt-4 h-12 rounded-full border-[1.5px] border-black bg-transparent px-6 font-semibold hover:bg-black hover:text-white"
@@ -184,7 +186,7 @@ export function Aromas() {
                 onClick={() => setK(x)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setK(x)}
                 className={cn(
-                  "group/aroma ancho grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-4 text-left text-[clamp(1.05rem,1.6vw,1.35rem)] font-bold text-[#8a8984] transition-[color,padding] duration-300 ease-suave hover:text-black",
+                  "group/aroma ancho grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-4 text-left text-[clamp(1.05rem,1.6vw,1.35rem)] font-bold text-[#6b6a65] transition-[color,padding] duration-300 ease-suave hover:text-black",
                   sel && "pl-3.5 text-black",
                   "max-lg:flex-none max-lg:gap-2 max-lg:rounded-full max-lg:border-0 max-lg:px-4 max-lg:py-2.5 max-lg:text-[.95rem] max-lg:text-black max-lg:shadow-[inset_0_0_0_1px_var(--border)]",
                   sel && "max-lg:bg-black max-lg:pl-4 max-lg:text-white max-lg:shadow-none",
