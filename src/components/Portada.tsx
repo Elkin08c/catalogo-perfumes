@@ -36,12 +36,37 @@ export function Portada() {
       if (reduceMotion()) return;
       gsap.timeline({ defaults: { ease: "power3.out" } })
         .from(".js-gigante", { autoAlpha: 0, scale: 1.12, duration: 1.4 }, 0)
-        .from(".js-frasco", { autoAlpha: 0, y: 80, duration: 1.2 }, 0.15)
+        // fromTo con valores finales explícitos: si la foto termina de cargar justo ahora, GSAP no debe
+        // tomar como final la opacidad 0 de su propia animación de aparición
+        .fromTo(".js-frasco", { autoAlpha: 0, y: 80 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2 }, 0.15)
         .from(".js-info > *", { autoAlpha: 0, y: 26, duration: 0.8, stagger: 0.08 }, 0.45);
       gsap.timeline({ scrollTrigger: { trigger: raiz.current, start: "top top", end: "bottom top", scrub: 0.6 } })
         .to(".js-frasco-caja", { yPercent: 14, scale: 0.86, ease: "none" }, 0)
         .to(".js-gigante-caja", { xPercent: -12, ease: "none" }, 0)
         .to(".js-info", { y: -40, autoAlpha: 0, ease: "none" }, 0);
+    },
+    { scope: raiz },
+  );
+
+  // Profundidad con el mouse: el frasco se inclina hacia el puntero y el nombre gigante se va al lado contrario
+  useGSAP(
+    () => {
+      if (reduceMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      const seg = { duration: 1.1, ease: "power3.out" };
+      const fx = gsap.quickTo(".js-frasco-mov", "x", seg), fy = gsap.quickTo(".js-frasco-mov", "y", seg);
+      const fr = gsap.quickTo(".js-frasco-mov", "rotation", seg);
+      const gx = gsap.quickTo(".js-gigante-mov", "x", seg), gy = gsap.quickTo(".js-gigante-mov", "y", seg);
+      const mover = (e: PointerEvent) => {
+        const r = raiz.current!.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+        fx(nx * 34); fy(ny * 18); fr(nx * 5);
+        gx(nx * -48); gy(ny * -16);
+      };
+      const volver = () => { fx(0); fy(0); fr(0); gx(0); gy(0); };
+      const el = raiz.current!;
+      el.addEventListener("pointermove", mover);
+      el.addEventListener("pointerleave", volver);
+      return () => { el.removeEventListener("pointermove", mover); el.removeEventListener("pointerleave", volver); };
     },
     { scope: raiz },
   );
@@ -129,17 +154,21 @@ export function Portada() {
     >
       {/* Nombre gigante detrás del frasco */}
       <div aria-hidden="true" className="js-gigante-caja absolute inset-0 -z-10 grid place-items-center px-[2vw] pt-(--top-alto) max-md:place-items-start max-md:pt-[calc(var(--top-alto)+2vh)]">
-        <p
-          key={p.id}
-          className="js-gigante gigante text-center text-gigante transition-colors duration-1000"
-          style={{ fontSize: `clamp(3rem, calc(110vw / ${Math.max(p.nombre.length, 5)}), 17rem)` }}
-        >
-          {p.nombre}
-        </p>
+        <div className="js-gigante-mov">
+          <p
+            key={p.id}
+            className="js-gigante gigante text-center text-gigante transition-colors duration-1000"
+            style={{ fontSize: `clamp(3rem, calc(110vw / ${Math.max(p.nombre.length, 5)}), 17rem)` }}
+          >
+            {p.nombre}
+          </p>
+        </div>
       </div>
 
       <div className="js-frasco-caja col-start-2 row-span-2 row-start-1 grid h-[min(68vh,640px)] w-full place-items-center self-center [grid-template:minmax(0,1fr)/minmax(0,1fr)] max-lg:col-span-full max-lg:row-span-1 max-lg:h-[min(56vh,540px)] max-md:h-[46vh] max-md:min-h-[300px]">
-        <Frasco key={p.id} p={p} lazy={false} className="js-frasco drop-shadow-[0_40px_50px_rgba(0,0,0,.45)]" />
+        <div className="js-frasco-mov grid size-full [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
+          <Frasco key={p.id} p={p} lazy={false} className="js-frasco drop-shadow-[0_40px_50px_rgba(0,0,0,.45)]" />
+        </div>
       </div>
 
       <div className="js-info col-start-1 row-start-2 max-w-[30rem]" aria-live="polite">

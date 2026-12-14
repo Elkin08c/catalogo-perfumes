@@ -53,7 +53,7 @@ function Pie() {
   const { cambiarFiltros, irAlCatalogo, abrirTest, setPanelFavs } = useTienda();
   useGSAP(() => {
     if (reduceMotion()) return;
-    gsap.fromTo(".js-pie-marca", { xPercent: 8 }, { xPercent: -8, ease: "none", scrollTrigger: { trigger: raiz.current, start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
+    gsap.fromTo(".js-pie-marca", { xPercent: 12 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: raiz.current, start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
   }, { scope: raiz });
 
   const ver = (cambio: Partial<Filtros>) => { cambiarFiltros({ ...FILTROS_INICIALES, ...cambio }); irAlCatalogo(); };
@@ -106,7 +106,7 @@ function Pie() {
           Volver arriba <ArrowUp className="size-4" strokeWidth={2} />
         </button>
       </div>
-      <p aria-hidden="true" className="js-pie-marca gigante -mb-[.12em] flex justify-center text-[clamp(3rem,12.5vw,13rem)] leading-[.8] whitespace-nowrap text-[#1d1d1d]">
+      <p aria-hidden="true" className="js-pie-marca gigante -mb-[.12em] max-md:mb-3 flex justify-center leading-[.8] whitespace-nowrap text-[#1d1d1d]" style={{ fontSize: `min(13rem, calc(112vw / ${TIENDA.nombre.length}))` }}>
         {TIENDA.nombre}
       </p>
     </footer>

@@ -32,9 +32,9 @@ export function ParaQuien() {
   const raiz = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     if (reduceMotion()) return;
-    gsap.from(".js-abanico img", {
+    gsap.fromTo(".js-abanico img", { y: 60, autoAlpha: 0 }, {
       scrollTrigger: { trigger: raiz.current, start: "top 82%", toggleActions: "play play play play" },
-      y: 60, autoAlpha: 0, duration: 1, stagger: 0.06, ease: "back.out(1.5)",
+      y: 0, autoAlpha: 1, duration: 1, stagger: 0.06, ease: "back.out(1.5)",
     });
   }, { scope: raiz });
 

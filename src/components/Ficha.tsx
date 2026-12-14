@@ -12,6 +12,7 @@ import {
   buscarPerfume, enlacePerfume, fam, generoTxt, hayWhatsapp, mayus, momentoTxt, precioTxt, reduceMotion, similares, tienePrecio, varsTono, waPerfume,
 } from "@/lib/tienda";
 import { fotoVisible, tomarOrigen } from "@/lib/vuelo";
+import { Lupa } from "./Lupa";
 import { BotonFav, Frasco, Gota, IconoMomento, IconoWhatsapp, Puntos } from "./piezas";
 
 const RASGOS = [
@@ -146,7 +147,9 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
           {p.nombre}
         </p>
         <div className="relative grid size-full max-h-[480px] max-w-[380px] place-items-center [grid-template:minmax(0,1fr)/minmax(0,1fr)] after:absolute after:inset-x-[18%] after:-bottom-[3%] after:-z-10 after:h-[6%] after:rounded-[50%] after:bg-[radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))]">
-          <Frasco key={p.id} p={p} lazy={false} className="js-ficha-frasco object-bottom drop-shadow-[0_24px_30px_rgba(0,0,0,.35)]" />
+          <Lupa key={p.id} nombre={p.nombre}>
+            <Frasco p={p} lazy={false} className="js-ficha-frasco object-bottom drop-shadow-[0_24px_30px_rgba(0,0,0,.35)]" />
+          </Lupa>
         </div>
         {lista.length > 1 && (
           <div className="js-ficha-nav absolute inset-x-0 bottom-5 flex items-center justify-center gap-4 text-white max-md:bottom-3">
