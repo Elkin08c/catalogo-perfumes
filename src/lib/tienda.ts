@@ -113,6 +113,18 @@ export function notasFrecuentes(k: string, n = 6) {
   );
   return [...conteo.values()].sort((a, b) => b.veces - a.veces).slice(0, n).map((x) => x.nota);
 }
+/** Las notas que más se repiten en todo el catálogo: sirven de sugerencias en el buscador */
+export const NOTAS_POPULARES = (() => {
+  const conteo = new Map<string, { nota: string; veces: number }>();
+  PERFUMES.forEach((p) => new Set(todasLasNotas(p)).forEach((nota) => {
+    if (/^acorde/i.test(nota) || nota.length > 14) return;
+    const clave = sinAcentos(nota);
+    const actual = conteo.get(clave) || { nota, veces: 0 };
+    actual.veces++;
+    conteo.set(clave, actual);
+  }));
+  return [...conteo.values()].sort((a, b) => b.veces - a.veces).slice(0, 8).map((x) => x.nota);
+})();
 export const muestraFamilia = (k: string, n: number) => {
   const lista = deFamilia(k).filter((p) => p.imagen);
   return [...lista.filter(tieneTono), ...lista.filter((p) => !tieneTono(p))].slice(0, n);

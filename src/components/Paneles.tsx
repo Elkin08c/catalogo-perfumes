@@ -1,19 +1,56 @@
 /* Paneles que se abren desde cualquier parte: búsqueda rápida y lista de favoritos */
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Sparkles, X } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import type { Perfume } from "@/data/tipos";
 import { useTienda } from "@/estado";
-import { FAMILIAS_CON_PERFUMES, PERFUMES, fam, hayWhatsapp, mensajeVarios, sinAcentos, todasLasNotas, varsTono, waLink } from "@/lib/tienda";
+import { DESTACADOS, FAMILIAS_CON_PERFUMES, NOTAS_POPULARES, PERFUMES, fam, hayWhatsapp, mensajeVarios, sinAcentos, todasLasNotas, varsTono, waLink } from "@/lib/tienda";
 import { Frasco, Gota, IconoWhatsapp } from "./piezas";
 
 const MARCAS = [...new Set(PERFUMES.map((p) => p.marca))].sort((a, b) => a.localeCompare(b, "es"));
 
+/** Una fila de perfume dentro del buscador */
+function ItemPerfume({ p, valor, alElegir }: { p: Perfume; valor: string; alElegir: () => void }) {
+  return (
+    <CommandItem value={valor} onSelect={alElegir} className="gap-3 rounded-xl px-2 py-1.5">
+      <span style={varsTono(p)} className="grid h-12 w-10 flex-none rounded-lg bg-celda p-1 [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
+        <Frasco p={p} alt="" />
+      </span>
+      <span className="grid min-w-0 leading-tight">
+        <span className="truncate font-semibold">{p.nombre}</span>
+        <span className="truncate text-[.82rem] text-muted-foreground">{p.marca}</span>
+      </span>
+      <span className="ml-auto flex items-center gap-1.5 text-[.78rem] text-muted-foreground max-sm:hidden">
+        <Gota color={fam(p.familia).luz} className="size-2" />
+        {fam(p.familia).nombre.split(" · ")[0]}
+      </span>
+    </CommandItem>
+  );
+}
+
+/** Notas para tocar y buscar sin escribir */
+function Sugerencias({ alElegir, className }: { alElegir: (nota: string) => void; className?: string }) {
+  return (
+    <div className={cn("flex flex-wrap gap-1.5", className)}>
+      {NOTAS_POPULARES.map((n) => (
+        <button key={n} type="button" onClick={() => alElegir(n)} className="rounded-full bg-background px-3 py-1.5 text-[.86rem] font-medium transition-colors hover:bg-black hover:text-white">
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Búsqueda rápida: Ctrl K (o / ) desde cualquier lugar */
 export function BuscadorRapido() {
-  const { buscador, setBuscador, abrirFicha, cambiarFiltros, irAlCatalogo, abrirTest } = useTienda();
+  const { buscador, setBuscador, abrirFicha, cambiarFiltros, irAlCatalogo, abrirTest, vistos } = useTienda();
+  const [q, setQ] = useState("");
+  const entrada = useRef<HTMLInputElement>(null);
+  const vacio = !q.trim();
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -27,12 +64,13 @@ export function BuscadorRapido() {
     return () => removeEventListener("keydown", tecla);
   }, [setBuscador]);
 
-  const ir = (accion: () => void) => { setBuscador(false); accion(); };
+  const ir = (accion: () => void) => { setBuscador(false); setQ(""); accion(); };
   const verFiltro = (cambio: Parameters<typeof cambiarFiltros>[0]) =>
     ir(() => { cambiarFiltros({ genero: "todos", familia: null, marca: null, origen: null, momento: null, texto: "", soloFav: false, ...cambio }); setTimeout(irAlCatalogo, 50); });
+  const buscarNota = (nota: string) => { setQ(nota); entrada.current?.focus(); };
 
   return (
-    <Dialog open={buscador} onOpenChange={setBuscador}>
+    <Dialog open={buscador} onOpenChange={(v) => { setBuscador(v); if (!v) setQ(""); }}>
       <DialogContent showCloseButton={false} className="top-[12vh] w-[min(640px,calc(100vw-1.5rem))] max-w-none! translate-y-0 gap-0 overflow-hidden rounded-3xl border-0 p-0 shadow-2xl">
         <DialogTitle className="sr-only">Buscar en el catálogo</DialogTitle>
         <DialogDescription className="sr-only">Escribe el nombre de un perfume, una marca o una nota</DialogDescription>
@@ -41,31 +79,42 @@ export function BuscadorRapido() {
           filter={(valor, busqueda) => (sinAcentos(valor).includes(sinAcentos(busqueda)) ? 1 : 0)}
           className="rounded-3xl bg-white [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[.8rem] [&_[cmdk-group-heading]]:text-muted-foreground"
         >
-          <CommandInput placeholder="Busca por nombre, marca o nota" className="h-14 text-base" />
+          <CommandInput ref={entrada} value={q} onValueChange={setQ} placeholder="Busca por nombre, marca o nota" className="h-14 text-base" />
           <CommandList className="max-h-[min(60vh,460px)] p-1.5">
-            <CommandEmpty>Ningún perfume con ese nombre. Prueba con una marca o una nota, como «vainilla».</CommandEmpty>
-            <CommandGroup heading="Perfumes">
-              {PERFUMES.map((p) => (
-                <CommandItem
-                  key={p.id}
-                  value={`${p.nombre} ${p.marca} ${todasLasNotas(p).join(" ")} ${p.id}`}
-                  onSelect={() => ir(() => abrirFicha(p.id, PERFUMES))}
-                  className="gap-3 rounded-xl px-2 py-1.5"
-                >
-                  <span style={varsTono(p)} className="grid h-12 w-10 flex-none rounded-lg bg-celda p-1 [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
-                    <Frasco p={p} alt="" />
-                  </span>
-                  <span className="grid min-w-0 leading-tight">
-                    <span className="truncate font-semibold">{p.nombre}</span>
-                    <span className="truncate text-[.82rem] text-muted-foreground">{p.marca}</span>
-                  </span>
-                  <span className="ml-auto flex items-center gap-1.5 text-[.78rem] text-muted-foreground max-sm:hidden">
-                    <Gota color={fam(p.familia).luz} className="size-2" />
-                    {fam(p.familia).nombre.split(" · ")[0]}
-                  </span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {/* Sin resultados: ideas para seguir, no un callejón sin salida */}
+            <CommandEmpty className="grid justify-items-center gap-4 px-5 py-8 text-center">
+              <p className="max-w-[40ch] text-muted-foreground">Ningún perfume coincide con «{q.trim()}». Prueba con una de estas notas:</p>
+              <Sugerencias alElegir={buscarNota} className="justify-center" />
+              <button type="button" onClick={() => ir(() => abrirTest())} className="inline-flex items-center gap-2 text-[.92rem] font-semibold underline underline-offset-[3px]">
+                <Sparkles className="size-4" strokeWidth={1.7} />
+                O haz el test y te recomendamos
+              </button>
+            </CommandEmpty>
+
+            {vacio ? (
+              <>
+                <div className="px-3 pt-3 pb-1">
+                  <p className="mb-2 text-[.8rem] text-muted-foreground">Busca por nota</p>
+                  <Sugerencias alElegir={buscarNota} />
+                </div>
+                {vistos.length > 0 && (
+                  <CommandGroup heading="Vistos hace poco">
+                    {vistos.slice(0, 3).map((p) => <ItemPerfume key={p.id} p={p} valor={`visto ${p.id}`} alElegir={() => ir(() => abrirFicha(p.id, vistos))} />)}
+                  </CommandGroup>
+                )}
+                <CommandGroup heading="Los más pedidos">
+                  {DESTACADOS.filter((p) => !vistos.slice(0, 3).includes(p)).slice(0, 5).map((p) => (
+                    <ItemPerfume key={p.id} p={p} valor={`pedido ${p.id}`} alElegir={() => ir(() => abrirFicha(p.id, DESTACADOS))} />
+                  ))}
+                </CommandGroup>
+              </>
+            ) : (
+              <CommandGroup heading="Perfumes">
+                {PERFUMES.map((p) => (
+                  <ItemPerfume key={p.id} p={p} valor={`${p.nombre} ${p.marca} ${todasLasNotas(p).join(" ")} ${p.id}`} alElegir={() => ir(() => abrirFicha(p.id, PERFUMES))} />
+                ))}
+              </CommandGroup>
+            )}
             <CommandGroup heading="Aromas">
               {FAMILIAS_CON_PERFUMES.map((k) => (
                 <CommandItem key={k} value={`aroma ${fam(k).nombre} ${fam(k).frase}`} onSelect={() => verFiltro({ familia: k })} className="gap-3 rounded-xl px-3 py-2.5">
@@ -74,13 +123,15 @@ export function BuscadorRapido() {
                 </CommandItem>
               ))}
             </CommandGroup>
-            <CommandGroup heading="Marcas">
-              {MARCAS.map((m) => (
-                <CommandItem key={m} value={`marca ${m}`} onSelect={() => verFiltro({ marca: m })} className="rounded-xl px-3 py-2.5">
-                  Ver todo de {m}
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {!vacio && (
+              <CommandGroup heading="Marcas">
+                {MARCAS.map((m) => (
+                  <CommandItem key={m} value={`marca ${m}`} onSelect={() => verFiltro({ marca: m })} className="rounded-xl px-3 py-2.5">
+                    Ver todo de {m}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
             <CommandGroup heading="¿No sabes cuál?">
               <CommandItem value="test encuentra tu aroma ayuda recomendar" onSelect={() => ir(() => abrirTest())} className="gap-3 rounded-xl px-3 py-2.5">
                 <Sparkles className="size-4" strokeWidth={1.7} />

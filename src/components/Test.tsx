@@ -67,29 +67,36 @@ function Cuerpo({ inicial, pasoInicial, cerrar }: { inicial: Respuestas; pasoIni
   const [r, setR] = useState<Respuestas>(inicial);
   const [paso, setPaso] = useState(pasoInicial);
   const raiz = useRef<HTMLDivElement>(null);
-  const fin = paso >= PREGUNTAS.length;
+  // si por algo quedó una pregunta sin responder, se vuelve a ella en vez de mostrar un resultado incompleto
+  const falta = PREGUNTAS.findIndex((q) => !r[q.clave]);
+  const fin = paso >= PREGUNTAS.length && falta < 0;
+  const actual = paso >= PREGUNTAS.length ? Math.max(falta, 0) : paso;
+  const avanzando = useRef(false);
 
   // Cada pregunta entra desde abajo, en cascada
   useGSAP(() => {
     if (reduceMotion()) return;
     gsap.fromTo(".js-entra", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.035, ease: "power3.out" });
-  }, { scope: raiz, dependencies: [paso] });
+  }, { scope: raiz, dependencies: [actual, fin] });
 
   useEffect(() => {
     (raiz.current?.querySelector<HTMLElement>("[aria-pressed=true]") || raiz.current?.querySelector<HTMLElement>(".js-op, .js-res"))?.focus();
-  }, [paso]);
+  }, [actual, fin]);
 
+  // Un segundo toque (doble clic, tecla repetida) mientras pasa a la siguiente no se salta preguntas
   const elegir = (v: string) => {
-    const q = PREGUNTAS[paso];
+    if (avanzando.current) return;
+    avanzando.current = true;
+    const q = PREGUNTAS[actual];
     setR((x) => ({ ...x, [q.clave]: v }));
-    setTimeout(() => setPaso((n) => n + 1), reduceMotion() ? 0 : 220);
+    setTimeout(() => { setPaso(actual + 1); avanzando.current = false; }, reduceMotion() ? 0 : 220);
   };
 
   // Atajos: 1, 2, 3… eligen una opción
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (fin || !/^[1-9]$/.test(e.key)) return;
-      const o = PREGUNTAS[paso].opciones[Number(e.key) - 1];
+      const o = PREGUNTAS[actual].opciones[Number(e.key) - 1];
       if (o) elegir(o.v);
     };
     addEventListener("keydown", tecla);
@@ -98,9 +105,9 @@ function Cuerpo({ inicial, pasoInicial, cerrar }: { inicial: Respuestas; pasoIni
 
   return (
     <div ref={raiz}>
-      <Progress value={fin ? 100 : (paso / PREGUNTAS.length) * 100 + 100 / PREGUNTAS.length / 3} aria-label="Avance del test" className="mr-14 mb-6 h-[5px] w-auto bg-background [&>div]:bg-black [&>div]:duration-500" />
+      <Progress value={fin ? 100 : (actual / PREGUNTAS.length) * 100 + 100 / PREGUNTAS.length / 3} aria-label="Avance del test" className="mr-14 mb-6 h-[5px] w-auto bg-background [&>div]:bg-black [&>div]:duration-500" />
       {fin ? <Resultado r={r} repetir={() => { setR({}); setPaso(0); }} abrirFicha={abrirFicha} verTodos={(f) => { cambiarFiltros(f); cerrar(); setTimeout(irAlCatalogo, 50); }} /> : (
-        <Pregunta q={PREGUNTAS[paso]} paso={paso} elegida={r[PREGUNTAS[paso].clave]} elegir={elegir} volver={paso > 0 ? () => setPaso((n) => n - 1) : undefined} />
+        <Pregunta q={PREGUNTAS[actual]} paso={actual} elegida={r[PREGUNTAS[actual].clave]} elegir={elegir} volver={actual > 0 ? () => setPaso(actual - 1) : undefined} />
       )}
     </div>
   );
