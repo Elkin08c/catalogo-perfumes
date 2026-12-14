@@ -3,7 +3,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTienda } from "@/estado";
@@ -20,8 +19,6 @@ const DURACION = 7; // segundos por perfume
 export function Portada() {
   const { abrirFicha } = useTienda();
   const raiz = useRef<HTMLElement>(null);
-  const minis = useRef<HTMLDivElement>(null);
-  const barra = useRef<HTMLSpanElement>(null);
   const reloj = useRef<gsap.core.Tween | null>(null);
   const [destino, setDestino] = useState(0); // el que se pidió
   const [actual, setActual] = useState(0); // el que se ve
@@ -40,12 +37,11 @@ export function Portada() {
       gsap.timeline({ defaults: { ease: "power3.out" } })
         .from(".js-gigante", { autoAlpha: 0, scale: 1.12, duration: 1.4 }, 0)
         .from(".js-frasco", { autoAlpha: 0, y: 80, duration: 1.2 }, 0.15)
-        .from(".js-info > *", { autoAlpha: 0, y: 26, duration: 0.8, stagger: 0.08 }, 0.45)
-        .from(".js-nav", { autoAlpha: 0, y: 20, duration: 0.8 }, 0.7);
+        .from(".js-info > *", { autoAlpha: 0, y: 26, duration: 0.8, stagger: 0.08 }, 0.45);
       gsap.timeline({ scrollTrigger: { trigger: raiz.current, start: "top top", end: "bottom top", scrub: 0.6 } })
         .to(".js-frasco-caja", { yPercent: 14, scale: 0.86, ease: "none" }, 0)
         .to(".js-gigante-caja", { xPercent: -12, ease: "none" }, 0)
-        .to(".js-info, .js-nav", { y: -40, autoAlpha: 0, ease: "none" }, 0);
+        .to(".js-info", { y: -40, autoAlpha: 0, ease: "none" }, 0);
     },
     { scope: raiz },
   );
@@ -66,9 +62,6 @@ export function Portada() {
   // Entrada del perfume nuevo
   useGSAP(
     () => {
-      const mini = minis.current?.querySelector<HTMLElement>(`[data-i="${actual}"]`);
-      const caja = minis.current;
-      if (mini && caja) caja.scrollTo({ left: mini.offsetLeft - caja.clientWidth / 2 + mini.clientWidth / 2, behavior: reduceMotion() ? "auto" : "smooth" });
       if (primera.current) return void (primera.current = false); // la primera vez entra con la animación de carga
       if (reduceMotion()) return;
       const partes = SplitText.create(".js-gigante", { type: "words,chars", wordsClass: "inline-block whitespace-nowrap", charsClass: "inline-block" });
@@ -82,11 +75,11 @@ export function Portada() {
     { scope: raiz, dependencies: [actual], revertOnUpdate: false },
   );
 
-  // La barra se llena en 7 s y pasa al siguiente
+  // Cada 7 s pasa solo al siguiente (se detiene con el mouse encima o fuera de la vista)
   useGSAP(
     () => {
       if (reduceMotion() || total < 2) return;
-      reloj.current = gsap.fromTo(barra.current, { scaleX: 0 }, { scaleX: 1, duration: DURACION, ease: "none", onComplete: () => ir(actual + 1) });
+      reloj.current = gsap.delayedCall(DURACION, () => ir(actual + 1));
       aplicarPausa();
     },
     { scope: raiz, dependencies: [actual], revertOnUpdate: true },
@@ -124,7 +117,7 @@ export function Portada() {
       onTouchEnd={(e) => {
         if (x0.current == null) return;
         const dx = e.changedTouches[0].clientX - x0.current;
-        if (Math.abs(dx) > 50 && !(e.target as HTMLElement).closest(".js-minis")) ir(destino + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 50) ir(destino + (dx < 0 ? 1 : -1));
         x0.current = null;
       }}
       className={cn(
@@ -165,40 +158,6 @@ export function Portada() {
         </div>
       </div>
 
-      <div className="js-nav col-start-3 row-start-2 grid max-w-full min-w-0 justify-items-end gap-3.5 justify-self-end max-lg:col-start-2 max-md:col-start-1 max-md:row-start-3 max-md:justify-self-stretch">
-        <p className="text-[.9rem] tabular-nums opacity-75 max-md:hidden" aria-hidden="true">
-          {destino + 1} de {total}
-        </p>
-        <div className="flex gap-2 max-md:hidden">
-          {[[-1, "Perfume anterior", ChevronLeft], [1, "Perfume siguiente", ChevronRight]].map(([d, t, I]) => {
-            const Icono = I as typeof ChevronLeft;
-            return (
-              <button key={t as string} aria-label={t as string} onClick={() => ir(destino + (d as number))} className="grid size-[52px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-black">
-                <Icono className="size-[22px]" strokeWidth={1.8} />
-              </button>
-            );
-          })}
-        </div>
-        <div ref={minis} role="tablist" aria-label="Elegir perfume destacado" className="js-minis sin-barra flex max-w-[min(100%,420px)] gap-2 overflow-x-auto p-1 max-md:max-w-full">
-          {DESTACADOS.map((d, i) => (
-            <button
-              key={d.id}
-              role="tab"
-              data-i={i}
-              aria-selected={i === destino}
-              aria-label={d.nombre}
-              onClick={() => ir(i)}
-              style={varsTono(d)}
-              className="size-[50px] flex-none rounded-full bg-celda p-1.5 opacity-55 transition-[opacity,transform,box-shadow] duration-300 ease-suave hover:opacity-90 aria-selected:scale-105 aria-selected:opacity-100 aria-selected:shadow-[0_0_0_2px_var(--fondo),0_0_0_4px_#fff]"
-            >
-              <Frasco p={d} alt="" />
-            </button>
-          ))}
-        </div>
-        <div aria-hidden="true" className="h-[3px] w-[min(100%,420px)] overflow-hidden rounded-full bg-white/20 motion-reduce:hidden">
-          <span ref={barra} className="block h-full w-full origin-left scale-x-0 bg-white" />
-        </div>
-      </div>
     </section>
   );
 }

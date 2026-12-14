@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  Imagen que sale al compartir el enlace (WhatsApp, Facebook, etc.): 1200 × 630.
+  Si cambias el nombre de la tienda o el eslogan, cámbialos aquí y vuelve a generarla con:
+    chromium --headless --hide-scrollbars --window-size=1200,630 --virtual-time-budget=6000 \
+      --screenshot=/tmp/compartir.png herramientas/imagen-para-compartir.html
+    magick /tmp/compartir.png -quality 86 public/compartir.jpg
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=block" rel="stylesheet" />
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; font-family: "Archivo", sans-serif; color: #fff;
+    background: hsl(349 35% 20%);
+    display: grid; grid-template-columns: 1fr 500px; align-items: center;
+    padding: 0 56px 0 76px;
+  }
+  .gigante {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.03em; line-height: .8;
+    font-size: 330px; color: hsl(349 35% 26%); z-index: 0;
+  }
+  .texto { position: relative; z-index: 1; }
+  .marca { font-weight: 900; font-stretch: 125%; font-size: 76px; line-height: .95; letter-spacing: -.02em; }
+  .eslogan { margin-top: 22px; font-size: 30px; line-height: 1.25; color: rgba(255,255,255,.78); max-width: 15em; }
+  .pide { margin-top: 34px; display: inline-flex; align-items: center; gap: 12px; height: 58px; padding: 0 28px; border-radius: 999px; background: #fff; color: #000; font-size: 24px; font-weight: 700; }
+  .frascos { position: relative; z-index: 1; height: 470px; display: flex; align-items: flex-end; justify-content: center; }
+  .frascos::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -14px; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), rgba(0,0,0,0)); z-index: -1; }
+  .frascos img { height: 80%; width: 32%; object-fit: contain; object-position: bottom; margin: 0 -3%; filter: drop-shadow(0 26px 26px rgba(0,0,0,.4)); }
+  .frascos img:nth-child(2) { height: 100%; z-index: 1; }
+</style>
+</head>
+<body>
+  <div class="texto">
+    <p class="marca">Jonnas Perfum</p>
+    <p class="eslogan">Perfumes originales<br />para ella y para él</p>
+    <p class="pide">Mira el catálogo y pide por WhatsApp</p>
+  </div>
+  <div class="frascos">
+    <img src="../public/img/perfumes/yara-tous.webp" alt="" />
+    <img src="../public/img/perfumes/yara.webp" alt="" />
+    <img src="../public/img/perfumes/yara-candy.webp" alt="" />
+  </div>
+</body>
+</html>

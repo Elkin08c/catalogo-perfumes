@@ -7,12 +7,42 @@
   <meta name="claude:search" content="Catálogo web de una tienda de perfumes para ella y para él, con más de cien fragancias árabes, de diseñador y de nicho. Se puede buscar por nombre, marca o nota, filtrar por aroma y momento, ver la ficha de cada perfume, hacer un test para encontrar tu aroma y pedir por WhatsApp. Diseño de tienda en línea con fotos de frascos sobre fondos de color." />
   <meta name="description" content="Catálogo de perfumes árabes, de diseñador y de nicho para ella y para él." />
   <meta name="theme-color" content="#EDEDEA" />
+  <link rel="icon" href="/icono.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icono-180.png" />
+
+  <!-- Vista previa al compartir el enlace (WhatsApp, Facebook…).
+       La imagen sale de herramientas/imagen-para-compartir.html; si cambia el nombre de la tienda, se vuelve a generar. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_LA" />
+  <meta property="og:site_name" content="Jonnas Perfum" />
+  <meta property="og:title" content="Jonnas Perfum · Catálogo de perfumes" />
+  <meta property="og:description" content="Perfumes originales para ella y para él: árabes, de diseñador y de nicho. Elige el tuyo y pídelo por WhatsApp." />
+  <meta property="og:image" content="https://elkin08c.github.io/catalogo-perfumes/compartir.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Tres frascos de Yara sobre fondo vino, con el nombre de la tienda" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <!-- Pantalla de carga: se ve solo mientras llega el catálogo; React la reemplaza al arrancar.
+         Repite el nombre de la tienda: si cambia, cámbialo aquí también. -->
+    <div class="carga" role="status" aria-label="Cargando el catálogo">
+      <p>Jonnas Perfum</p>
+      <span></span>
+    </div>
+    <style>
+      .carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; background: hsl(349 35% 20%); color: #fff; font-family: Archivo, system-ui, sans-serif; }
+      .carga p { margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 900; font-stretch: 125%; letter-spacing: -.02em; }
+      .carga span { width: 7rem; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .2); overflow: hidden; }
+      .carga span::after { content: ""; display: block; width: 40%; height: 100%; background: #fff; animation: carga 1.1s ease-in-out infinite; }
+      @keyframes carga { from { translate: -100%; } to { translate: 250%; } }
+      @media (prefers-reduced-motion: reduce) { .carga span::after { animation: none; width: 100%; opacity: .6; } }
+    </style>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
