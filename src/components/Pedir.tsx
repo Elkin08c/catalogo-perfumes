@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { CheckCheck, Check, Search, Send } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,9 +10,9 @@ import { DESTACADOS, PERFUMES, TIENDA, mensajePerfume, mensajeVarios, reduceMoti
 import { Frasco, IconoWhatsapp } from "./piezas";
 
 const PASOS = [
-  { Icono: Search, t: "Elige tu perfume", d: "Ábrelo y mira cómo huele, cuánto dura y para qué momento es." },
-  { Icono: Send, t: "Envía el mensaje", d: "Toca «Pedir por WhatsApp». El mensaje sale ya escrito con el nombre del perfume." },
-  { Icono: Check, t: "Confirma y recibe", d: "Te respondemos con el precio, la disponibilidad y cómo te lo hacemos llegar." },
+  { t: "Elige tu perfume", d: "Ábrelo y mira cómo huele, cuánto dura y para qué momento es." },
+  { t: "Envía el mensaje", d: "Toca «Pedir por WhatsApp». El mensaje sale ya escrito con el nombre del perfume." },
+  { t: "Confirma y recibe", d: "Te respondemos con el precio, la disponibilidad y cómo te lo hacemos llegar." },
 ];
 
 export function Pedir() {
@@ -45,28 +45,34 @@ export function Pedir() {
       <div>
         <h2 id="pedir-titulo" className="titulo-bloque mb-3 text-balance"><span className="titular">Cómo pedir</span> <span className="cursiva text-carmin">tu perfume</span></h2>
         <p className="mb-8 max-w-[40ch] text-[1.05rem] text-muted-foreground">Sin carrito ni registros. Todo se hace por WhatsApp, en tres pasos.</p>
-        <ol className="mb-8">
-          {PASOS.map(({ Icono, t, d }, i) => (
-            <li
-              key={t}
-              tabIndex={0}
-              onPointerEnter={() => setPaso(i + 1)}
-              onPointerLeave={() => setPaso(null)}
-              onFocus={() => setPaso(i + 1)}
-              onBlur={() => setPaso(null)}
-              className={cn(
-                "group/paso relative grid grid-cols-[52px_1fr] gap-x-4 rounded-[18px] py-3.5 pr-4 pl-3.5 transition-colors duration-300 max-md:grid-cols-[44px_1fr] max-md:gap-x-3.5 max-md:px-2 max-md:py-3",
-                "[&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:top-[calc(.9rem+56px)] [&:not(:last-child)]:after:-bottom-1.5 [&:not(:last-child)]:after:left-[calc(.9rem+25px)] [&:not(:last-child)]:after:w-[1.5px] [&:not(:last-child)]:after:bg-border [&:not(:last-child)]:after:content-[''] max-md:after:left-[calc(.5rem+21px)]!",
-                paso === i + 1 && "bg-white",
-              )}
-            >
-              <span aria-hidden="true" className={cn("row-span-2 grid size-[52px] place-items-center rounded-full bg-white transition-colors duration-300 max-md:size-11", paso === i + 1 && "bg-vino text-white")}>
-                <Icono className="size-[22px]" strokeWidth={1.8} />
-              </span>
-              <h3 className="self-end text-[1.15rem] font-bold">{t}</h3>
-              <p className="max-w-[42ch] text-muted-foreground">{d}</p>
-            </li>
-          ))}
+        {/* Los pasos van en orden: número grande en itálica, separados por líneas finas */}
+        <ol className="mb-8 border-t border-vino/20">
+          {PASOS.map(({ t, d }, i) => {
+            const activo = paso === i + 1;
+            return (
+              <li
+                key={t}
+                tabIndex={0}
+                onPointerEnter={() => setPaso(i + 1)}
+                onPointerLeave={() => setPaso(null)}
+                onFocus={() => setPaso(i + 1)}
+                onBlur={() => setPaso(null)}
+                className="group/paso grid grid-cols-[clamp(3rem,5.5vw,4.6rem)_1fr] items-baseline gap-x-4 border-b border-vino/20 py-[clamp(1rem,2vw,1.4rem)] outline-offset-2"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "cursiva text-[clamp(3rem,5.5vw,4.6rem)] leading-[.8] text-[#B26F73] transition-[color,translate] duration-400 ease-suave",
+                    activo && "translate-x-1.5 text-carmin",
+                  )}
+                >
+                  {i + 1}
+                </span>
+                <h3 className={cn("condensada text-[clamp(1.25rem,2vw,1.5rem)] font-extrabold transition-colors duration-300", activo && "text-vino")}>{t}</h3>
+                <p className="col-start-2 max-w-[42ch] text-muted-foreground">{d}</p>
+              </li>
+            );
+          })}
         </ol>
 
         <div className="grid gap-3.5 rounded-[22px] bg-white p-5">

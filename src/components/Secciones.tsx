@@ -302,7 +302,7 @@ export function Aromas() {
           className="relative grid min-h-[540px] grid-rows-[auto_1fr] gap-6 overflow-hidden rounded-[28px] bg-(--c) p-[clamp(1.3rem,3vw,2.4rem)] text-(--t) transition-colors duration-600 ease-suave max-lg:min-h-0 max-md:rounded-[22px]"
         >
           <div className="js-aroma-texto grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-1 max-md:grid-cols-1">
-            <h3 className="condensada text-[clamp(2rem,4vw,3.2rem)] leading-none font-extrabold tracking-[-.02em]">{f.nombre}</h3>
+            <h3 className="cursiva text-[clamp(2.4rem,4.6vw,4rem)] leading-[.95]">{f.nombre}</h3>
             <p className="col-start-1 text-[1.1rem] text-[color-mix(in_srgb,var(--t)_75%,#000)]">{f.frase}</p>
             <p className="col-start-1 mt-4 text-[.85rem] font-semibold text-[color-mix(in_srgb,var(--t)_85%,#000)]">Las notas que más se repiten</p>
             <p className="col-start-1 mt-1.5 flex flex-wrap gap-1.5">
