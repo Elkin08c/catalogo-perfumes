@@ -1,6 +1,6 @@
 /* Paneles que se abren desde cualquier parte: búsqueda rápida y lista de favoritos */
 import { useEffect, useRef, useState } from "react";
-import { Heart, Sparkles, X } from "lucide-react";
+import { Droplet, Heart, X } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ export function BuscadorRapido() {
               <p className="max-w-[40ch] text-muted-foreground">Ningún perfume coincide con «{q.trim()}». Prueba con una de estas notas:</p>
               <Sugerencias alElegir={buscarNota} className="justify-center" />
               <button type="button" onClick={() => ir(() => abrirTest())} className="inline-flex items-center gap-2 text-[.92rem] font-semibold underline underline-offset-[3px]">
-                <Sparkles className="size-4" strokeWidth={1.7} />
+                <Droplet className="size-4" strokeWidth={1.7} />
                 O haz el test y te recomendamos
               </button>
             </CommandEmpty>
@@ -134,7 +134,7 @@ export function BuscadorRapido() {
             )}
             <CommandGroup heading="¿No sabes cuál?">
               <CommandItem value="test encuentra tu aroma ayuda recomendar" onSelect={() => ir(() => abrirTest())} className="gap-3 rounded-xl px-3 py-2.5">
-                <Sparkles className="size-4" strokeWidth={1.7} />
+                <Droplet className="size-4" strokeWidth={1.7} />
                 Hacer el test «Encuentra tu aroma»
               </CommandItem>
             </CommandGroup>

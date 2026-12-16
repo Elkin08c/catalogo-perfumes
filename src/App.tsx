@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowUp, Heart, LayoutGrid, Search, Sparkles } from "lucide-react";
+import { ArrowUp, Droplet, Heart, LayoutGrid, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -157,10 +157,10 @@ function BarraMovil() {
   const { listaFavs, irAlCatalogo, abrirTest, setBuscador, setPanelFavs } = useTienda();
   const boton = "grid justify-items-center gap-0.5 rounded-xl py-1.5 text-[.72rem] font-medium no-underline [&_svg]:size-[22px]";
   return (
-    <nav aria-label="Accesos rápidos" className="fixed inset-x-0 bottom-0 z-45 grid auto-cols-fr grid-flow-col border-t border-black/[.08] bg-white/95 px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-[14px] md:hidden">
+    <nav aria-label="Accesos rápidos" className="fixed inset-x-0 bottom-0 z-45 grid auto-cols-fr grid-flow-col border-t border-black/[.08] bg-card/95 px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-[14px] md:hidden">
       <button className={boton} onClick={irAlCatalogo}><LayoutGrid strokeWidth={1.7} /><span>Catálogo</span></button>
       <button className={boton} onClick={() => setBuscador(true)}><Search strokeWidth={1.7} /><span>Buscar</span></button>
-      <button className={boton} onClick={() => abrirTest()}><Sparkles strokeWidth={1.7} /><span>Mi aroma</span></button>
+      <button className={boton} onClick={() => abrirTest()}><Droplet strokeWidth={1.7} /><span>Mi aroma</span></button>
       <button className={boton} onClick={() => setPanelFavs(true)} data-favs-destino="1">
         <Heart strokeWidth={1.7} className={listaFavs.length ? "fill-current" : ""} />
         <span>Favoritos{listaFavs.length > 0 && <b className="font-bold"> {listaFavs.length}</b>}</span>

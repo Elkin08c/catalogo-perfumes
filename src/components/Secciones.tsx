@@ -36,15 +36,20 @@ export function Bloque({ titulo, cursiva, id, accion, children, className }: { t
   );
 }
 
-/* ---------- ¿Para quién buscas? ---------- */
+/* ---------- ¿Para quién buscas? ----------
+   Tres filas grandes, como un índice de revista: el nombre en mayúsculas estrechas,
+   cuántos perfumes hay en itálica y sus frascos en abanico. Al pasar (o tocar),
+   la fila se llena de vino desde abajo, igual que el menú. */
 export function ParaQuien() {
   const { cambiarFiltros, irAlCatalogo } = useTienda();
   const raiz = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     if (reduceMotion()) return;
-    gsap.fromTo(".js-abanico img", { y: 60, autoAlpha: 0 }, {
-      scrollTrigger: { trigger: raiz.current, start: "top 82%", toggleActions: "play play play play" },
-      y: 0, autoAlpha: 1, duration: 1, stagger: 0.06, ease: "back.out(1.5)",
+    gsap.utils.toArray<HTMLElement>(".js-puerta").forEach((fila) => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: fila, start: "top 88%", toggleActions: "play none none none" } });
+      tl.fromTo(fila.querySelector(".js-puerta-nombre"), { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: "expo.out" })
+        .fromTo(fila.querySelector(".js-puerta-cuenta"), { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.25)
+        .fromTo(fila.querySelectorAll(".js-abanico img"), { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.07, ease: "back.out(1.4)" }, 0.1);
     });
   }, { scope: raiz });
 
@@ -53,28 +58,40 @@ export function ParaQuien() {
     const elegidos = (TIENDA.puertas?.[g] || []).map(buscarPerfume).filter((p): p is Perfume => Boolean(p?.imagen));
     const lista = elegidos.length >= 3 ? elegidos : PERFUMES.filter((p) => p.genero === g && p.imagen && tieneTono(p)).slice(0, 3);
     const n = PERFUMES.filter((p) => (g === "unisex" ? p.genero === "unisex" : enGenero(p, g))).length;
-    return { g, t, n, frascos: lista.slice(0, 3), tono: lista[1] || lista[0] };
+    return { g, t, n, frascos: lista.slice(0, 3) };
   });
-  const giro = ["-rotate-8 translate-y-[4%] group-hover:-rotate-[13deg] group-hover:-translate-x-[6%] group-hover:translate-y-[2%]", "z-[1] h-[82%] w-[40%] group-hover:-translate-y-[4%]", "rotate-8 translate-y-[4%] group-hover:rotate-[13deg] group-hover:translate-x-[6%] group-hover:translate-y-[2%]"];
+  const giro = [
+    "-rotate-8 translate-y-[4%] group-hover:-rotate-[14deg] group-hover:-translate-x-[8%] group-focus-visible:-rotate-[14deg]",
+    "z-[1] h-full group-hover:-translate-y-[6%] group-focus-visible:-translate-y-[6%]",
+    "rotate-8 translate-y-[4%] group-hover:rotate-[14deg] group-hover:translate-x-[8%] group-focus-visible:rotate-[14deg]",
+  ];
 
   return (
     <Bloque titulo="¿Para quién" cursiva="buscas?" id="para-titulo">
-      <div ref={raiz} className="grid grid-cols-3 gap-[clamp(.5rem,1.5vw,1.25rem)]">
+      <div ref={raiz} className="border-t border-vino/25">
         {puertas.map((x) => (
           <button
             key={x.g}
-            style={x.tono ? varsTono(x.tono) : undefined}
             onClick={() => { cambiarFiltros({ genero: x.g, soloFav: false, marca: null, familia: null, origen: null, momento: null }); irAlCatalogo(); }}
-            className="group grid text-left"
+            className="js-puerta group relative grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 overflow-hidden border-b border-vino/25 px-[clamp(.25rem,2vw,2rem)] py-[clamp(.9rem,2.2vw,1.6rem)] text-left outline-offset-[-3px]"
           >
-            <span className="js-abanico relative flex aspect-[4/4.4] items-end justify-center overflow-hidden rounded-[22px] bg-celda pb-[10%] transition-colors duration-400 group-hover:bg-celda-h max-md:rounded-2xl">
-              {x.frascos.map((p, i) => (
-                <Frasco key={p.id} p={p} alt="" className={cn("-mx-[4%] h-[72%] w-[36%] drop-shadow-[0_18px_18px_rgba(0,0,0,.16)] transition-transform duration-500 ease-suave", giro[i])} />
-              ))}
+            {/* el vino que sube al pasar */}
+            <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 bg-vino transition-transform duration-500 ease-suave group-hover:scale-y-100 group-focus-visible:scale-y-100 group-active:scale-y-100 motion-reduce:transition-none" />
+            <span className="relative grid gap-x-5 gap-y-1 md:flex md:items-baseline">
+              {/* el recorte deja aire arriba para los acentos (Él) */}
+              <span className="-mt-[.16em] block overflow-hidden pt-[.16em] pb-[.06em] text-[clamp(2.7rem,9vw,8rem)]">
+                <span className="js-puerta-nombre titular block text-foreground transition-colors duration-400 group-hover:text-oro group-focus-visible:text-oro group-active:text-oro">
+                  {x.t}
+                </span>
+              </span>
+              <span className="js-puerta-cuenta cursiva text-[clamp(1.1rem,2.1vw,1.9rem)] text-carmin transition-colors duration-400 group-hover:text-[#e3c98f] group-focus-visible:text-[#e3c98f] group-active:text-[#e3c98f]">
+                {x.n} perfumes
+              </span>
             </span>
-            <span className="flex items-baseline justify-between gap-2 px-1 pt-3.5 max-md:flex-col max-md:gap-0 max-md:pt-2">
-              <span className="condensada text-[clamp(1rem,2vw,1.5rem)] font-bold">{x.t}</span>
-              <span className="text-[.9rem] text-muted-foreground max-md:text-[.8rem]">{x.n} perfumes</span>
+            <span className="js-abanico relative flex h-[clamp(96px,12vw,180px)] w-[clamp(112px,19vw,290px)] items-end justify-center">
+              {x.frascos.map((p, i) => (
+                <Frasco key={p.id} p={p} alt="" className={cn("-mx-[5%] h-[86%] w-[38%] drop-shadow-[0_14px_14px_rgba(0,0,0,.2)] transition-transform duration-500 ease-suave", giro[i])} />
+              ))}
             </span>
           </button>
         ))}
