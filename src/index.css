@@ -4,32 +4,37 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =========================================================
-   CADA FRASCO, SU MUNDO
-   La página es una galería neutra y clara. El color lo pone cada
-   perfume: sale de su propio frasco y tiñe la portada, su tarjeta y su ficha.
+   PERFUMERÍA EDITORIAL
+   Papel crema, vino como color de la casa y dorado solo sobre el vino.
+   Dos voces: mayúsculas condensadas (Archivo estrecha) para nombrar,
+   y la itálica de Bodoni para el tono. Cada perfume sigue tiñendo su
+   propia celda con el color de su frasco.
    ========================================================= */
 :root {
-  --radius: 1.25rem;
+  --radius: 1rem;
 
-  --background: #EDEDEA;          /* niebla */
-  --foreground: #000000;
-  --card: #FFFFFF;
-  --card-foreground: #000000;
-  --popover: #FFFFFF;
-  --popover-foreground: #000000;
-  --primary: #000000;
-  --primary-foreground: #FFFFFF;
-  --secondary: #FFFFFF;
-  --secondary-foreground: #000000;
-  --muted: #E3E2DE;
-  --muted-foreground: #5C5B57;
-  --accent: #E3E2DE;
-  --accent-foreground: #000000;
+  --background: #F3EDE4;          /* crema */
+  --foreground: #1E1416;          /* tinta */
+  --card: #FBF8F3;                /* papel */
+  --card-foreground: #1E1416;
+  --popover: #FBF8F3;
+  --popover-foreground: #1E1416;
+  --primary: #5A1620;             /* vino */
+  --primary-foreground: #FBF8F3;
+  --secondary: #FBF8F3;
+  --secondary-foreground: #1E1416;
+  --muted: #E9E1D5;
+  --muted-foreground: #6B5F5A;
+  --accent: #E9E1D5;
+  --accent-foreground: #1E1416;
   --destructive: #B4291F;
-  --border: #D3D2CC;
-  --input: #D3D2CC;
-  --ring: #000000;
+  --border: #DCD1C3;
+  --input: #DCD1C3;
+  --ring: #5A1620;
   --wa: #0F8A47;
+  --vino: #5A1620;
+  --carmin: #8E2430;              /* la palabra en itálica sobre crema (7.4:1) */
+  --oro: #C9A35C;                 /* solo sobre vino (5.6:1) */
 
   /* color del perfume activo (lo cambia cada componente) */
   --fondo: #3a2a20;
@@ -44,6 +49,10 @@
 
 @theme inline {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --color-vino: var(--vino);
+  --color-carmin: var(--carmin);
+  --color-oro: var(--oro);
   --radius-sm: calc(var(--radius) - 10px);
   --radius-md: calc(var(--radius) - 6px);
   --radius-lg: calc(var(--radius) - 2px);
@@ -80,17 +89,22 @@
   html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-alto) + 8px); -webkit-text-size-adjust: 100%; }
   body { @apply bg-background text-foreground antialiased; font-size: 1rem; line-height: 1.55; }
   button { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--vino); outline-offset: 3px; }
+  ::selection { background: var(--vino); color: #FBF8F3; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   html.lenis { scroll-behavior: auto; } /* con Lenis el suavizado lo hace él */
 }
 
-/* Tipografía: Archivo ancha para títulos */
-@utility ancho { font-stretch: 112%; }
-@utility ancho-max { font-stretch: 125%; }
-@utility titulo-bloque { font-weight: 800; font-stretch: 112%; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: -.02em; }
+/* Tipografía: dos voces */
+/* Archivo estrecha: nombres, títulos y mayúsculas grandes */
+@utility condensada { font-stretch: 74%; letter-spacing: -.005em; }
+@utility titular { font-weight: 850; font-stretch: 66%; text-transform: uppercase; line-height: .88; letter-spacing: -.012em; }
+/* Bodoni en itálica: la palabra que da el tono */
+@utility cursiva { font-family: var(--font-serif); font-style: italic; font-weight: 600; text-transform: none; letter-spacing: -.015em; }
+@utility serif { font-family: var(--font-serif); font-style: normal; }
+@utility titulo-bloque { font-size: clamp(2.3rem, 5.4vw, 4.6rem); line-height: .9; }
 @utility gigante {
-  font-weight: 900; font-stretch: 125%; text-transform: uppercase; line-height: .82; letter-spacing: -.03em;
+  font-weight: 900; font-stretch: 62%; text-transform: uppercase; line-height: .82; letter-spacing: -.02em;
   overflow-wrap: anywhere; user-select: none; pointer-events: none;
 }
 @utility sin-barra { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
@@ -118,3 +132,16 @@ img.frasco[data-ok="carga"] { animation: aparecer .7s var(--ease-suave) backward
 
 /* Los avisos (deshacer, ver favoritos) se pueden tocar aunque haya una ventana abierta */
 [data-sonner-toaster] { pointer-events: auto; }
+
+/* Menú: el vino cae como un telón y las palabras suben desde su renglón */
+.menu-velo[data-state="open"] { animation: velo-entra .7s var(--ease-suave) both; }
+.menu-velo[data-state="closed"] { animation: velo-sale .45s cubic-bezier(.6, 0, .8, .3) both; }
+.menu-velo[data-state="open"] .menu-linea { animation: linea-sube .85s calc(.18s + var(--i) * 55ms) var(--ease-suave) both; }
+.menu-velo[data-state="open"] .menu-lado { animation: aparece .6s .45s ease-out both; }
+@keyframes velo-entra { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes velo-sale { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes linea-sube { from { translate: 0 105%; } }
+@keyframes aparece { from { opacity: 0; translate: 0 12px; } }
+@media (prefers-reduced-motion: reduce) {
+  .menu-velo[data-state], .menu-velo[data-state] .menu-linea, .menu-velo[data-state] .menu-lado { animation-duration: .01s; animation-delay: 0s; }
+}

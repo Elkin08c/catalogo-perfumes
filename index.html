@@ -26,19 +26,31 @@
 <body>
   <div id="root">
     <!-- Pantalla de carga: se ve solo mientras llega el catálogo; React la reemplaza al arrancar.
-         Repite el nombre de la tienda: si cambia, cámbialo aquí también. -->
+         Repite el nombre de la tienda (y su estilo en la cortina de React): si cambia, cámbialo aquí también. -->
     <div class="carga" role="status" aria-label="Cargando el catálogo">
-      <p>Jonnas Perfum</p>
-      <span></span>
+      <p><b>Jonnas</b> <i>Perfum</i></p>
+      <span class="carga-n" aria-hidden="true">000</span>
     </div>
     <style>
-      .carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; background: hsl(349 35% 20%); color: #fff; font-family: "Archivo Variable", system-ui, sans-serif; }
-      .carga p { margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 900; font-stretch: 125%; letter-spacing: -.02em; }
-      .carga span { width: 7rem; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .2); overflow: hidden; }
-      .carga span::after { content: ""; display: block; width: 40%; height: 100%; background: #fff; animation: carga 1.1s ease-in-out infinite; }
-      @keyframes carga { from { translate: -100%; } to { translate: 250%; } }
-      @media (prefers-reduced-motion: reduce) { .carga span::after { animation: none; width: 100%; opacity: .6; } }
+      .carga { position: fixed; inset: 0; display: grid; place-content: center; background: #F3EDE4; color: #5A1620; }
+      .carga p { margin: 0; display: flex; align-items: baseline; gap: .28em; font-size: clamp(2.4rem, 8vw, 4.6rem); white-space: nowrap; }
+      .carga b { font-family: "Archivo Variable", system-ui, sans-serif; font-weight: 850; font-stretch: 66%; text-transform: uppercase; letter-spacing: -.01em; }
+      .carga i { font-family: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif; font-weight: 600; color: #8E2430; }
+      .carga-n { position: fixed; right: clamp(1rem, 4vw, 3rem); bottom: clamp(1rem, 4vh, 2.5rem); font-family: "Archivo Variable", system-ui, sans-serif; font-weight: 850; font-stretch: 66%; font-size: clamp(3.5rem, 11vw, 8rem); line-height: .8; font-variant-numeric: tabular-nums; }
     </style>
+    <script>
+      // El contador sube mientras llega el catálogo; React lo toma desde donde quedó y lo lleva a 100
+      (function () {
+        var el = document.querySelector(".carga-n"), t0 = performance.now();
+        (function paso() {
+          if (!el.isConnected) return;
+          var n = Math.round(92 * (1 - Math.exp(-(performance.now() - t0) / 650)));
+          window.__carga = n;
+          el.textContent = String(n).padStart(3, "0");
+          requestAnimationFrame(paso);
+        })();
+      })();
+    </script>
   </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

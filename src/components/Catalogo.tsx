@@ -114,8 +114,8 @@ export function Catalogo() {
   return (
     <main id="catalogo" className="contenedor pt-[clamp(3.5rem,8vw,6.5rem)] pb-16">
       <div className="mb-5 flex flex-wrap items-baseline gap-x-3.5">
-        <h2 className="ancho text-[clamp(2rem,4.4vw,3.6rem)] leading-none font-extrabold tracking-[-.02em]">{tituloCatalogo(filtros)}</h2>
-        <p className="text-muted-foreground tabular-nums" aria-live="polite">{plural(lista.length, "perfume", "perfumes")}</p>
+        <h2 className="titular titulo-bloque">{tituloCatalogo(filtros)}</h2>
+        <p className="cursiva text-[clamp(1.3rem,2.4vw,2rem)] text-carmin tabular-nums" aria-live="polite">{plural(lista.length, "perfume", "perfumes")}</p>
       </div>
 
       {/* Barra del catálogo: una sola fila que acompaña al bajar */}
@@ -140,7 +140,7 @@ export function Catalogo() {
               clearTimeout(espera.current);
               espera.current = setTimeout(() => cambiarFiltros({ texto: v }), 160);
             }}
-            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-white pr-4 pl-11 outline-none transition-colors placeholder:text-[#8b8a85] focus:border-black"
+            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-white pr-4 pl-11 outline-none transition-colors placeholder:text-[#8b8a85] focus:border-vino"
           />
         </label>
         <ToggleGroup
@@ -154,7 +154,7 @@ export function Catalogo() {
             <ToggleGroupItem
               key={v}
               value={v}
-              className="h-[38px] rounded-full! px-4 text-[.92rem] font-medium text-muted-foreground data-[state=on]:bg-black data-[state=on]:text-white max-md:flex-1 max-md:px-1 max-md:text-[.84rem]"
+              className="h-[38px] rounded-full! px-4 text-[.92rem] font-medium text-muted-foreground data-[state=on]:bg-vino data-[state=on]:text-white max-md:flex-1 max-md:px-1 max-md:text-[.84rem]"
             >
               {t}
             </ToggleGroupItem>
@@ -162,11 +162,11 @@ export function Catalogo() {
         </ToggleGroup>
         <button
           onClick={() => setPanel(true)}
-          className="group/f inline-flex h-[46px] flex-none items-center gap-2 rounded-full bg-white px-4 text-[.92rem] font-semibold transition-colors hover:bg-black hover:text-white"
+          className="group/f inline-flex h-[46px] flex-none items-center gap-2 rounded-full bg-white px-4 text-[.92rem] font-semibold transition-colors hover:bg-vino hover:text-white"
         >
           <SlidersHorizontal className="size-5" strokeWidth={1.7} />
           <span className="max-md:sr-only">Filtros</span>
-          {nPanel > 0 && <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-black px-1.5 text-xs text-white group-hover/f:bg-white group-hover/f:text-black">{nPanel}</span>}
+          {nPanel > 0 && <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-vino px-1.5 text-xs text-white group-hover/f:bg-white group-hover/f:text-foreground">{nPanel}</span>}
         </button>
         <Select value={filtros.orden} onValueChange={(v) => cambiarFiltros({ orden: v })}>
           <SelectTrigger aria-label="Ordenar" className="h-[46px]! flex-none gap-2 rounded-full border-0 bg-white px-4 text-[.92rem] font-semibold shadow-none max-md:hidden">
@@ -188,14 +188,14 @@ export function Catalogo() {
               key={k}
               onClick={() => quitar(k)}
               aria-label={`Quitar filtro ${t}`}
-              className="group/a inline-flex h-[34px] items-center gap-1.5 rounded-full bg-black pr-2.5 pl-3.5 text-[.86rem] font-medium text-white"
+              className="group/a inline-flex h-[34px] items-center gap-1.5 rounded-full bg-vino pr-2.5 pl-3.5 text-[.86rem] font-medium text-white"
             >
               {t}
               <X className="size-4 opacity-75 group-hover/a:opacity-100" strokeWidth={2} />
             </button>
           ))}
           {activos.length > 1 && (
-            <button onClick={() => cambiarFiltros({ ...SIN_FILTROS, texto: "", soloFav: false })} className="ml-1.5 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black">
+            <button onClick={() => cambiarFiltros({ ...SIN_FILTROS, texto: "", soloFav: false })} className="ml-1.5 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-vino">
               Quitar todo
             </button>
           )}
@@ -216,11 +216,11 @@ export function Catalogo() {
             Viendo {visibles.length} de {lista.length}
           </p>
           <div aria-hidden="true" className="h-[3px] w-[min(240px,60vw)] overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-black transition-[width] duration-500 ease-suave" style={{ width: `${(visibles.length / lista.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-vino transition-[width] duration-500 ease-suave" style={{ width: `${(visibles.length / lista.length) * 100}%` }} />
           </div>
           <Button
             variant="outline"
-            className="mt-2 h-12 rounded-full border-[1.5px] border-black bg-transparent px-7 font-semibold text-black hover:bg-black hover:text-white"
+            className="mt-2 h-12 rounded-full border-[1.5px] border-vino bg-transparent px-7 font-semibold text-foreground hover:bg-vino hover:text-white"
             onClick={() => setTanda((t) => ({ ...t, n: t.n + TANDA }))}
           >
             Ver {Math.min(faltan, TANDA)} más
@@ -229,7 +229,7 @@ export function Catalogo() {
       )}
       {!lista.length && parecidos.length > 0 && (
         <section aria-labelledby="parecidos-titulo" className="mt-2">
-          <h3 id="parecidos-titulo" className="ancho text-[1.35rem] font-extrabold">Ninguno tiene todo eso junto</h3>
+          <h3 id="parecidos-titulo" className="condensada text-[1.35rem] font-extrabold">Ninguno tiene todo eso junto</h3>
           <p className="mt-1 text-muted-foreground">Estos tienen parte de lo que buscas:</p>
           <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-x-[clamp(.6rem,1.5vw,1.25rem)] gap-y-[clamp(1.4rem,2.5vw,2.2rem)] max-md:grid-cols-2 max-md:gap-x-2.5 max-md:gap-y-6">
             {parecidos.map((p) => (
@@ -251,7 +251,7 @@ export function Catalogo() {
                   <button
                     key={n}
                     onClick={() => cambiarFiltros({ texto: n })}
-                    className="h-9 rounded-full bg-white px-3.5 text-[.88rem] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-black hover:text-white"
+                    className="h-9 rounded-full bg-white px-3.5 text-[.88rem] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-vino hover:text-white"
                   >
                     {n}
                   </button>
@@ -259,7 +259,7 @@ export function Catalogo() {
               </div>
             </div>
           )}
-          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-black bg-transparent px-6 font-semibold text-black" onClick={() => cambiarFiltros({ ...FILTROS_INICIALES, orden: filtros.orden })}>
+          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-vino bg-transparent px-6 font-semibold text-foreground" onClick={() => cambiarFiltros({ ...FILTROS_INICIALES, orden: filtros.orden })}>
             Quitar filtros
           </Button>
         </div>
@@ -275,7 +275,7 @@ function Chip({ on, onClick, children, n }: { on: boolean; onClick: () => void; 
   <button
     aria-pressed={on}
     onClick={onClick}
-    className="inline-flex h-9 flex-none items-center gap-2 rounded-full px-3.5 text-[.88rem] shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color,color,box-shadow] hover:shadow-[inset_0_0_0_1px_#000] aria-pressed:bg-black aria-pressed:text-white aria-pressed:shadow-none"
+    className="inline-flex h-9 flex-none items-center gap-2 rounded-full px-3.5 text-[.88rem] shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color,color,box-shadow] hover:shadow-[inset_0_0_0_1px_var(--vino)] aria-pressed:bg-vino aria-pressed:text-white aria-pressed:shadow-none"
   >
     {children}
     {n != null && <span className={cn("text-[.8rem]", on ? "text-white/65" : "text-muted-foreground")}>{n}</span>}
@@ -312,7 +312,7 @@ function PanelFiltros({ abierto, setAbierto, total }: { abierto: boolean; setAbi
       pieClassName="grid grid-cols-[auto_1fr]"
       pie={
         <>
-          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-black px-5 font-semibold" onClick={() => cambiarFiltros(SIN_FILTROS)}>
+          <Button variant="outline" className="h-12 rounded-full border-[1.5px] border-vino px-5 font-semibold" onClick={() => cambiarFiltros(SIN_FILTROS)}>
             Quitar filtros
           </Button>
           <Button className="h-12 rounded-full font-semibold" disabled={!total} onClick={() => { setAbierto(false); irAlCatalogo(); }}>

@@ -37,7 +37,7 @@ function Sugerencias({ alElegir, className }: { alElegir: (nota: string) => void
   return (
     <div className={cn("flex flex-wrap gap-1.5", className)}>
       {NOTAS_POPULARES.map((n) => (
-        <button key={n} type="button" onClick={() => alElegir(n)} className="rounded-full bg-background px-3 py-1.5 text-[.86rem] font-medium transition-colors hover:bg-black hover:text-white">
+        <button key={n} type="button" onClick={() => alElegir(n)} className="rounded-full bg-background px-3 py-1.5 text-[.86rem] font-medium transition-colors hover:bg-vino hover:text-white">
           {n}
         </button>
       ))}
@@ -183,7 +183,7 @@ export function PanelFavoritos() {
                     <span className="truncate font-bold">{p.nombre}</span>
                   </span>
                 </button>
-                <button onClick={() => alternarFav(p.id)} aria-label={`Quitar ${p.nombre} de favoritos`} className="grid size-9 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-black">
+                <button onClick={() => alternarFav(p.id)} aria-label={`Quitar ${p.nombre} de favoritos`} className="grid size-9 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-vino">
                   <X className="size-4" />
                 </button>
               </li>

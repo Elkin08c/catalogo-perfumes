@@ -38,12 +38,12 @@ export function Pedir() {
 
   // Al pasar por un paso se resalta su parte en el chat
   const tenue = (partes: number[]) => paso != null && !partes.includes(paso);
-  const marcada = (p: number) => paso === p && "-translate-y-[3px] shadow-[0_0_0_2px_#000]";
+  const marcada = (p: number) => paso === p && "-translate-y-[3px] shadow-[0_0_0_2px_var(--vino)]";
 
   return (
     <section id="pedir" aria-labelledby="pedir-titulo" className="contenedor grid grid-cols-2 items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-8 pt-[clamp(3.5rem,8vw,6.5rem)] pb-[clamp(3.5rem,8vw,6rem)] max-[900px]:grid-cols-1">
       <div>
-        <h2 id="pedir-titulo" className="titulo-bloque mb-2.5">Cómo pedir tu perfume</h2>
+        <h2 id="pedir-titulo" className="titulo-bloque mb-3 text-balance"><span className="titular">Cómo pedir</span> <span className="cursiva text-carmin">tu perfume</span></h2>
         <p className="mb-8 max-w-[40ch] text-[1.05rem] text-muted-foreground">Sin carrito ni registros. Todo se hace por WhatsApp, en tres pasos.</p>
         <ol className="mb-8">
           {PASOS.map(({ Icono, t, d }, i) => (
@@ -60,7 +60,7 @@ export function Pedir() {
                 paso === i + 1 && "bg-white",
               )}
             >
-              <span aria-hidden="true" className={cn("row-span-2 grid size-[52px] place-items-center rounded-full bg-white transition-colors duration-300 max-md:size-11", paso === i + 1 && "bg-black text-white")}>
+              <span aria-hidden="true" className={cn("row-span-2 grid size-[52px] place-items-center rounded-full bg-white transition-colors duration-300 max-md:size-11", paso === i + 1 && "bg-vino text-white")}>
                 <Icono className="size-[22px]" strokeWidth={1.8} />
               </span>
               <h3 className="self-end text-[1.15rem] font-bold">{t}</h3>
@@ -75,7 +75,7 @@ export function Pedir() {
               <p className="max-w-[46ch]">¿Te gustan varios? Guárdalos con el corazón y pídelos todos juntos en un solo mensaje.</p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
                 <Button className="h-12 rounded-full px-6 font-semibold max-md:flex-[1_1_100%]" onClick={irAlCatalogo}>Buscar mi perfume</Button>
-                <button onClick={() => abrirTest()} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black max-md:mx-auto">Hacer el test de aroma</button>
+                <button onClick={() => abrirTest()} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-vino max-md:mx-auto">Hacer el test de aroma</button>
               </div>
             </>
           ) : (
@@ -108,13 +108,13 @@ export function Pedir() {
 
       {/* Vista previa del chat con un perfume real (tu primer favorito, o uno destacado) */}
       <figure ref={chat} aria-label="Ejemplo de cómo se ve el pedido en WhatsApp" className="relative m-0 overflow-hidden rounded-[28px] bg-[#ECE6DD] shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)]">
-        <div className="flex items-center gap-3 bg-black px-5 py-4 text-white">
-          <span aria-hidden="true" className="ancho-max grid size-10 place-items-center rounded-full bg-white font-black text-black">{TIENDA.nombre.trim().charAt(0).toUpperCase()}</span>
+        <div className="flex items-center gap-3 bg-vino px-5 py-4 text-white">
+          <span aria-hidden="true" className="condensada grid size-10 place-items-center rounded-full bg-white font-black text-foreground">{TIENDA.nombre.trim().charAt(0).toUpperCase()}</span>
           <span className="grid leading-tight"><strong>{TIENDA.nombre}</strong><span className="text-[.8rem] text-white/60">WhatsApp</span></span>
         </div>
         <div className="flex min-h-[380px] flex-col gap-2.5 px-4 pt-6 pb-7 max-[900px]:min-h-0">
           <div className={cn("js-b1 relative max-w-[84%] self-end rounded-2xl rounded-br-[5px] bg-[#D9FDD3] px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([1, 2]) && "opacity-35", marcada(2))}>
-            <span style={varsTono(ejemplo)} className={cn("-mx-1.5 -mt-1 mb-2 flex items-center gap-3 rounded-xl bg-white/70 p-2 transition-shadow duration-300", paso === 1 && "shadow-[0_0_0_2px_#000]")}>
+            <span style={varsTono(ejemplo)} className={cn("-mx-1.5 -mt-1 mb-2 flex items-center gap-3 rounded-xl bg-white/70 p-2 transition-shadow duration-300", paso === 1 && "shadow-[0_0_0_2px_var(--vino)]")}>
               <span className="grid h-[54px] w-[46px] flex-none rounded-[9px] bg-celda p-[5px] [grid-template:minmax(0,1fr)/minmax(0,1fr)]"><Frasco p={ejemplo} alt="" /></span>
               <span className="grid leading-tight">
                 <strong>{varios ? `${ejemplo.nombre} y ${n - 1} más` : ejemplo.nombre}</strong>
@@ -141,7 +141,7 @@ export function Pedir() {
 
       {(TIENDA.ayuda || []).length > 0 && (
         <div className="col-span-full grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-[clamp(2rem,5vw,5rem)] gap-y-4 border-t border-border pt-8 max-[900px]:grid-cols-1">
-          <h3 className="ancho text-[1.4rem] font-extrabold">Preguntas frecuentes</h3>
+          <h3 className="condensada text-[1.4rem] font-extrabold">Preguntas frecuentes</h3>
           <Accordion type="single" collapsible className="border-t border-border">
             {TIENDA.ayuda!.map(([q, r]) => (
               <AccordionItem key={q} value={q} className="border-border">

@@ -23,7 +23,7 @@ export function Panel({
 }) {
   const celular = useEsCelular();
   const cabeza = "border-b border-border px-6 py-5 text-left";
-  const tituloClase = "ancho text-2xl font-extrabold";
+  const tituloClase = "condensada text-2xl font-extrabold";
   const desc = cn(descripcionOculta && "sr-only");
   const piso = cn("gap-2.5 border-t border-border px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]", pieClassName);
 

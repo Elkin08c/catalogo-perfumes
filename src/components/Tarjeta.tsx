@@ -19,7 +19,7 @@ export function Tarjeta({ p, onAbrir, chica = false, className }: { p: Perfume; 
       >
         {!chica && (
           <span className="pointer-events-none absolute top-3 left-3 z-[2] flex flex-col items-start gap-1 max-md:top-2 max-md:left-2">
-            {p.etiqueta && <span className="rounded-full bg-black px-2.5 py-1 text-xs font-semibold text-white">{p.etiqueta}</span>}
+            {p.etiqueta && <span className="rounded-full bg-vino px-2.5 py-1 text-xs font-semibold text-white">{p.etiqueta}</span>}
             <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/75 pr-2.5 pl-2 text-xs font-semibold text-[#2a2826] max-md:h-6 max-md:text-[.7rem]">
               <Gota color={fam(p.familia).luz} className="size-[9px]" />
               {familiaCorta(p.familia)}
@@ -33,7 +33,7 @@ export function Tarjeta({ p, onAbrir, chica = false, className }: { p: Perfume; 
         />
         {!chica && (
           <span className="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-[2] flex translate-y-[calc(100%+.8rem)] gap-1.5 transition-transform duration-450 ease-suave [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:translate-y-0">
-            <span aria-hidden="true" className="grid h-10 flex-1 place-items-center rounded-full bg-black text-[.86rem] font-semibold text-white">
+            <span aria-hidden="true" className="grid h-10 flex-1 place-items-center rounded-full bg-vino text-[.86rem] font-semibold text-white">
               Ver detalles
             </span>
             {wa && (
@@ -55,7 +55,7 @@ export function Tarjeta({ p, onAbrir, chica = false, className }: { p: Perfume; 
 
       <div className="flex flex-1 flex-col px-0.5 pt-3.5">
         <p className="text-[.82rem] text-muted-foreground">{p.marca}</p>
-        <h3 className={cn("ancho mt-0.5 leading-tight font-bold", chica ? "text-[.95rem]" : "text-[1.1rem] max-md:text-[.98rem]")}>
+        <h3 className={cn("cursiva mt-0.5 leading-[1.1]", chica ? "text-[1.05rem]" : "text-[1.3rem] max-md:text-[1.12rem]")}>
           {/* el ::after del botón cubre toda la tarjeta: un solo elemento accesible abre la ficha */}
           <button type="button" onClick={onAbrir} className="text-left after:absolute after:inset-0 after:z-[1] after:content-['']">
             {p.nombre}

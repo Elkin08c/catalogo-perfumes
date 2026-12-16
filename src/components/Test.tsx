@@ -105,7 +105,7 @@ function Cuerpo({ inicial, pasoInicial, cerrar }: { inicial: Respuestas; pasoIni
 
   return (
     <div ref={raiz}>
-      <Progress value={fin ? 100 : (actual / PREGUNTAS.length) * 100 + 100 / PREGUNTAS.length / 3} aria-label="Avance del test" className="mr-14 mb-6 h-[5px] w-auto bg-background [&>div]:bg-black [&>div]:duration-500" />
+      <Progress value={fin ? 100 : (actual / PREGUNTAS.length) * 100 + 100 / PREGUNTAS.length / 3} aria-label="Avance del test" className="mr-14 mb-6 h-[5px] w-auto bg-background [&>div]:bg-vino [&>div]:duration-500" />
       {fin ? <Resultado r={r} repetir={() => { setR({}); setPaso(0); }} abrirFicha={abrirFicha} verTodos={(f) => { cambiarFiltros(f); cerrar(); setTimeout(irAlCatalogo, 50); }} /> : (
         <Pregunta q={PREGUNTAS[actual]} paso={actual} elegida={r[PREGUNTAS[actual].clave]} elegir={elegir} volver={actual > 0 ? () => setPaso(actual - 1) : undefined} />
       )}
@@ -118,7 +118,7 @@ function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: num
   return (
     <>
       <p className="js-entra text-[.9rem] text-muted-foreground">Pregunta {paso + 1} de {PREGUNTAS.length}</p>
-      <DialogTitle className="js-entra ancho mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">{q.titulo}</DialogTitle>
+      <DialogTitle className="js-entra condensada mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">{q.titulo}</DialogTitle>
       {q.ayuda && <DialogDescription className="js-entra -mt-3 mb-5 text-base text-muted-foreground">{q.ayuda}</DialogDescription>}
       <div className={cn("grid gap-2.5 max-md:gap-2", columnas)}>
         {q.opciones.map((o, i) => {
@@ -131,7 +131,7 @@ function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: num
               onClick={() => elegir(o.v)}
               className={cn(
                 "js-entra js-op group/op relative flex flex-col items-start gap-3 rounded-[18px] bg-background p-4 pb-[1.1rem] text-left transition-[transform,box-shadow,background-color] duration-250 ease-suave max-md:gap-2.5 max-md:p-3.5",
-                "[@media(hover:hover)]:hover:-translate-y-[3px] [@media(hover:hover)]:hover:shadow-[inset_0_0_0_2px_#000] aria-pressed:bg-black aria-pressed:text-white aria-pressed:shadow-none",
+                "[@media(hover:hover)]:hover:-translate-y-[3px] [@media(hover:hover)]:hover:shadow-[inset_0_0_0_2px_var(--vino)] aria-pressed:bg-vino aria-pressed:text-white aria-pressed:shadow-none",
                 fila && "max-md:flex-row max-md:items-center",
               )}
             >
@@ -148,7 +148,7 @@ function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: num
         })}
       </div>
       {volver && (
-        <button onClick={volver} className="js-entra mt-5 py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black">
+        <button onClick={volver} className="js-entra mt-5 py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-vino">
           Volver a la pregunta anterior
         </button>
       )}
@@ -169,7 +169,7 @@ function Visual({ q, o, on }: { q: Pregunta; o: Opcion; on: boolean }) {
   }
   if (q.tipo === "icono")
     return (
-      <span className="grid size-11 flex-none place-items-center rounded-full bg-white text-black max-md:size-9">
+      <span className="grid size-11 flex-none place-items-center rounded-full bg-white text-foreground max-md:size-9">
         <IconoMomento m={o.v as Momento} className="size-6" />
       </span>
     );
@@ -198,7 +198,7 @@ function Resultado({ r, repetir, abrirFicha, verTodos }: { r: Respuestas; repeti
   return (
     <div style={{ "--c": fa.luz, "--t": fa.tinta } as React.CSSProperties}>
       <p className="js-entra text-[.9rem] font-semibold text-[color-mix(in_srgb,var(--t)_80%,#000)]">Tu aroma ideal</p>
-      <DialogTitle className="js-entra ancho mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">
+      <DialogTitle className="js-entra condensada mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">
         {tituloAroma[f] || fa.nombre} {tituloMomento[r.momento || "ambos"]}
       </DialogTitle>
       <DialogDescription className="js-entra -mt-2.5 mb-5 max-w-[52ch] text-base text-[#3b3a37]">{fa.frase}. Estos son los que mejor encajan contigo:</DialogDescription>
@@ -207,11 +207,11 @@ function Resultado({ r, repetir, abrirFicha, verTodos }: { r: Respuestas; repeti
           <li key={p.id} className="js-entra">
             <button onClick={() => abrirFicha(p.id, recomendados.map((x) => x.p))} style={varsTono(p)} className="js-res group/r flex w-full flex-col gap-3 text-left max-md:flex-row max-md:items-center max-md:gap-3.5">
               <span className="relative grid aspect-[4/5] w-full place-items-center overflow-hidden rounded-[18px] bg-celda px-[16%] pt-[16%] pb-[12%] transition-colors [grid-template:minmax(0,1fr)/minmax(0,1fr)] [@media(hover:hover)]:group-hover/r:bg-celda-h max-md:w-[92px] max-md:flex-none max-md:rounded-2xl max-md:p-3">
-                {i === 0 && <span className="absolute top-2.5 left-2.5 z-[1] rounded-full bg-black px-2.5 py-1 text-[.72rem] font-semibold text-white max-md:hidden">El más afín</span>}
+                {i === 0 && <span className="absolute top-2.5 left-2.5 z-[1] rounded-full bg-vino px-2.5 py-1 text-[.72rem] font-semibold text-white max-md:hidden">El más afín</span>}
                 <Frasco p={p} alt="" className="object-bottom drop-shadow-[0_10px_12px_rgba(0,0,0,.15)] transition-transform duration-450 ease-suave [@media(hover:hover)]:group-hover/r:-translate-y-1.5" />
               </span>
               <span className="grid gap-0.5">
-                <span className="text-[.8rem] text-muted-foreground">{i === 0 && <b className="font-semibold text-black md:hidden">El más afín, </b>}{p.marca}</span>
+                <span className="text-[.8rem] text-muted-foreground">{i === 0 && <b className="font-semibold text-foreground md:hidden">El más afín, </b>}{p.marca}</span>
                 <span className="text-[1.02rem] leading-tight font-bold">{p.nombre}</span>
                 <span className="mt-1.5 flex flex-wrap gap-1">
                   {porque.map((x) => <span key={x} className="rounded-full bg-background px-2 py-0.5 text-[.72rem]">{x}</span>)}
@@ -225,7 +225,7 @@ function Resultado({ r, repetir, abrirFicha, verTodos }: { r: Respuestas; repeti
         <Button className="h-12 rounded-full px-6 font-semibold max-md:flex-[1_1_100%]" onClick={() => verTodos(filtro)}>
           Ver los {total} que encajan
         </Button>
-        <button onClick={repetir} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black max-md:mx-auto">
+        <button onClick={repetir} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-vino max-md:mx-auto">
           Repetir el test
         </button>
       </div>

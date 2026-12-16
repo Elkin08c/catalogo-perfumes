@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Button } from "@/components/ui/button";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import type { Perfume } from "@/data/tipos";
@@ -14,11 +14,21 @@ import {
 import { Frasco, Gota } from "./piezas";
 import { Tarjeta } from "./Tarjeta";
 
-export function Bloque({ titulo, id, accion, children, className }: { titulo: string; id: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/** Título en dos voces: lo que nombra en mayúsculas estrechas, el tono en itálica */
+export function Titulo({ titular, cursiva, id, className }: { titular: string; cursiva?: string; id?: string; className?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("contenedor pt-[clamp(3.5rem,8vw,6.5rem)]", className)}>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <h2 id={id} className="titulo-bloque">{titulo}</h2>
+    <h2 id={id} className={cn("titulo-bloque text-balance", className)}>
+      <span className="titular">{titular}</span>
+      {cursiva && <> <span className="cursiva text-carmin">{cursiva}</span></>}
+    </h2>
+  );
+}
+
+export function Bloque({ titulo, cursiva, id, accion, children, className }: { titulo: string; cursiva?: string; id: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section aria-labelledby={id} className={cn("contenedor pt-[clamp(4rem,9vw,7.5rem)]", className)}>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <Titulo id={id} titular={titulo} cursiva={cursiva} />
         {accion}
       </div>
       {children}
@@ -48,7 +58,7 @@ export function ParaQuien() {
   const giro = ["-rotate-8 translate-y-[4%] group-hover:-rotate-[13deg] group-hover:-translate-x-[6%] group-hover:translate-y-[2%]", "z-[1] h-[82%] w-[40%] group-hover:-translate-y-[4%]", "rotate-8 translate-y-[4%] group-hover:rotate-[13deg] group-hover:translate-x-[6%] group-hover:translate-y-[2%]"];
 
   return (
-    <Bloque titulo="¿Para quién buscas?" id="para-titulo">
+    <Bloque titulo="¿Para quién" cursiva="buscas?" id="para-titulo">
       <div ref={raiz} className="grid grid-cols-3 gap-[clamp(.5rem,1.5vw,1.25rem)]">
         {puertas.map((x) => (
           <button
@@ -63,7 +73,7 @@ export function ParaQuien() {
               ))}
             </span>
             <span className="flex items-baseline justify-between gap-2 px-1 pt-3.5 max-md:flex-col max-md:gap-0 max-md:pt-2">
-              <span className="ancho text-[clamp(1rem,2vw,1.5rem)] font-bold">{x.t}</span>
+              <span className="condensada text-[clamp(1rem,2vw,1.5rem)] font-bold">{x.t}</span>
               <span className="text-[.9rem] text-muted-foreground max-md:text-[.8rem]">{x.n} perfumes</span>
             </span>
           </button>
@@ -96,6 +106,71 @@ export function Riel({ lista, chica = false, onAbrir }: { lista: Perfume[]; chic
   );
 }
 
+/* ---------- Galería curva: las tarjetas se doblan como el interior de un cilindro ---------- */
+export function Galeria({ lista, onAbrir, cinta }: { lista: Perfume[]; onAbrir: (p: Perfume) => void; cinta: string }) {
+  const [api, setApi] = useState<CarouselApi>();
+  const corrida = useRef<SVGTextPathElement>(null);
+
+  const curvar = useCallback((a: NonNullable<CarouselApi>) => {
+    const vista = a.rootNode().getBoundingClientRect();
+    const centro = vista.left + vista.width / 2, mitad = vista.width / 2;
+    const quieto = reduceMotion();
+    a.slideNodes().forEach((nodo) => {
+      const r = nodo.getBoundingClientRect();
+      const d = Math.max(-1.6, Math.min(1.6, (r.left + r.width / 2 - centro) / mitad));
+      const cara = nodo.firstElementChild as HTMLElement;
+      cara.style.transform = quieto ? "" : `perspective(1100px) rotateY(${(-d * 30).toFixed(2)}deg) scale(${(1 + 0.2 * d * d).toFixed(3)})`;
+    });
+    // la cinta de texto corre con el carrusel
+    corrida.current?.setAttribute("startOffset", `${(-a.scrollProgress() * 38).toFixed(2)}%`);
+  }, []);
+
+  useEffect(() => {
+    if (!api) return;
+    curvar(api);
+    api.on("scroll", curvar).on("reInit", curvar).on("resize", curvar);
+    return () => { api.off("scroll", curvar).off("reInit", curvar).off("resize", curvar); };
+  }, [api, curvar]);
+
+  return (
+    <div className="relative">
+      <Carousel setApi={setApi} opts={{ align: "center", dragFree: true, startIndex: Math.min(2, lista.length - 1) }} className="group/riel -mx-(--margen)">
+        <CarouselContent className="-ml-[clamp(.5rem,1.4vw,1.2rem)] py-[4%] [transform-style:preserve-3d]">
+          {lista.map((p) => (
+            <CarouselItem key={p.id} className="basis-[56%] pl-[clamp(.5rem,1.4vw,1.2rem)] sm:basis-[32%] lg:basis-[19%]">
+              <div className="origin-center will-change-transform">
+                <button
+                  onClick={() => onAbrir(p)}
+                  style={varsTono(p)}
+                  aria-label={`Ver ${p.nombre} de ${p.marca}`}
+                  className="group/g grid w-full gap-2.5 text-left"
+                >
+                  <span className="grid aspect-[3/4] place-items-center bg-celda p-[14%] transition-colors duration-400 [grid-template:minmax(0,1fr)/minmax(0,1fr)] group-hover/g:bg-celda-h">
+                    <Frasco p={p} alt="" className="drop-shadow-[0_16px_16px_rgba(40,10,10,.18)] transition-transform duration-500 ease-suave group-hover/g:-translate-y-2" />
+                  </span>
+                  <span className="grid leading-tight">
+                    <span className="cursiva text-[1.2rem]">{p.nombre}</span>
+                    <span className="text-[.8rem] text-muted-foreground">{p.marca}</span>
+                  </span>
+                </button>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="top-[42%] left-[calc(var(--margen)+.5rem)] size-12 border-0 bg-vino text-primary-foreground shadow-none hover:bg-carmin hover:text-primary-foreground disabled:hidden max-md:hidden" />
+        <CarouselNext className="top-[42%] right-[calc(var(--margen)+.5rem)] size-12 border-0 bg-vino text-primary-foreground shadow-none hover:bg-carmin hover:text-primary-foreground disabled:hidden max-md:hidden" />
+      </Carousel>
+      {/* Cinta curva: las marcas de esta colección, escritas sobre una sonrisa */}
+      <svg aria-hidden="true" viewBox="0 0 1000 110" preserveAspectRatio="none" className="pointer-events-none mt-3 block h-[clamp(56px,8vw,110px)] w-full overflow-visible">
+        <path id="galeria-cinta" d="M-40,10 Q500,120 1040,10" fill="none" />
+        <text className="cursiva" fontSize="30" fill="var(--carmin)">
+          <textPath ref={corrida} href="#galeria-cinta">{`${cinta} ✦ `.repeat(6)}</textPath>
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 /* ---------- Colecciones por origen ---------- */
 const PESTANAS = [
   { k: "destacados", t: "Los más pedidos", lista: () => DESTACADOS },
@@ -108,13 +183,14 @@ export function Colecciones() {
   const lista = pestana.lista();
   return (
     <Bloque
-      titulo="Colecciones"
+      titulo="Nuestras"
+      cursiva="colecciones"
       id="col-titulo"
       accion={
         <Tabs value={k} onValueChange={setK} className="max-w-full">
           <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-white p-1">
             {PESTANAS.map((x) => (
-              <TabsTrigger key={x.k} value={x.k} aria-controls="col-panel" className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-black data-[state=active]:text-white data-[state=active]:shadow-none">
+              <TabsTrigger key={x.k} value={x.k} aria-controls="col-panel" className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-vino data-[state=active]:text-primary-foreground data-[state=active]:shadow-none">
                 {x.t}
               </TabsTrigger>
             ))}
@@ -123,11 +199,11 @@ export function Colecciones() {
       }
     >
       <div id="col-panel" role="tabpanel" aria-label={pestana.t}>
-        <Riel key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} />
+        <Galeria key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} cinta={[...new Set(lista.slice(0, 12).map((p) => p.marca))].join(" ✦ ")} />
       </div>
       <Button
         variant="outline"
-        className="mt-4 h-12 rounded-full border-[1.5px] border-black bg-transparent px-6 font-semibold hover:bg-black hover:text-white"
+        className="mt-2 h-12 rounded-full border-[1.5px] border-vino bg-transparent px-6 font-semibold text-vino hover:bg-vino hover:text-primary-foreground"
         onClick={() => {
           cambiarFiltros({ genero: "todos", familia: null, marca: null, soloFav: false, momento: null, origen: k === "destacados" ? null : k });
           irAlCatalogo();
@@ -160,7 +236,7 @@ export function Aromas() {
   };
 
   return (
-    <Bloque titulo="Explora por aroma" id="aromas-titulo">
+    <Bloque titulo="Explora" cursiva="por aroma" id="aromas-titulo">
       <div className="grid grid-cols-[minmax(250px,.75fr)_2fr] gap-[clamp(1rem,3vw,2.5rem)] max-lg:grid-cols-1">
         <div
           role="tablist"
@@ -186,15 +262,15 @@ export function Aromas() {
                 onClick={() => setK(x)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setK(x)}
                 className={cn(
-                  "group/aroma ancho grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-4 text-left text-[clamp(1.05rem,1.6vw,1.35rem)] font-bold text-[#6b6a65] transition-[color,padding] duration-300 ease-suave hover:text-black",
-                  sel && "pl-3.5 text-black",
-                  "max-lg:flex-none max-lg:gap-2 max-lg:rounded-full max-lg:border-0 max-lg:px-4 max-lg:py-2.5 max-lg:text-[.95rem] max-lg:text-black max-lg:shadow-[inset_0_0_0_1px_var(--border)]",
-                  sel && "max-lg:bg-black max-lg:pl-4 max-lg:text-white max-lg:shadow-none",
+                  "group/aroma cursiva grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-3 text-left text-[clamp(1.35rem,2.2vw,2rem)] leading-tight text-[#6b5f5a] transition-[color,padding] duration-300 ease-suave hover:text-vino",
+                  sel && "pl-3.5 text-carmin",
+                  "max-lg:flex-none max-lg:gap-2 max-lg:rounded-full max-lg:border-0 max-lg:px-4 max-lg:py-2 max-lg:text-[1.1rem] max-lg:text-foreground max-lg:shadow-[inset_0_0_0_1px_var(--border)]",
+                  sel && "max-lg:bg-vino max-lg:pl-4 max-lg:text-white max-lg:shadow-none",
                 )}
               >
                 <Gota color={FAMILIAS[x].luz} className={cn("size-3 transition-transform duration-300 max-lg:size-2.5", sel && "scale-160 max-lg:scale-100")} />
                 <span>{FAMILIAS[x].nombre}</span>
-                <span className={cn("text-[.85rem] font-medium tabular-nums [font-stretch:100%]", sel ? "max-lg:text-white/65" : "max-lg:text-muted-foreground")}>{deFamilia(x).length}</span>
+                <span className={cn("font-sans text-[.85rem] font-medium not-italic tabular-nums", sel ? "max-lg:text-white/65" : "max-lg:text-muted-foreground")}>{deFamilia(x).length}</span>
               </button>
             );
           })}
@@ -209,7 +285,7 @@ export function Aromas() {
           className="relative grid min-h-[540px] grid-rows-[auto_1fr] gap-6 overflow-hidden rounded-[28px] bg-(--c) p-[clamp(1.3rem,3vw,2.4rem)] text-(--t) transition-colors duration-600 ease-suave max-lg:min-h-0 max-md:rounded-[22px]"
         >
           <div className="js-aroma-texto grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-1 max-md:grid-cols-1">
-            <h3 className="ancho text-[clamp(2rem,4vw,3.2rem)] leading-none font-extrabold tracking-[-.02em]">{f.nombre}</h3>
+            <h3 className="condensada text-[clamp(2rem,4vw,3.2rem)] leading-none font-extrabold tracking-[-.02em]">{f.nombre}</h3>
             <p className="col-start-1 text-[1.1rem] text-[color-mix(in_srgb,var(--t)_75%,#000)]">{f.frase}</p>
             <p className="col-start-1 mt-4 text-[.85rem] font-semibold text-[color-mix(in_srgb,var(--t)_85%,#000)]">Las notas que más se repiten</p>
             <p className="col-start-1 mt-1.5 flex flex-wrap gap-1.5">
@@ -261,9 +337,9 @@ export function Invitacion() {
 
   return (
     <section className="contenedor pt-[clamp(3.5rem,8vw,6.5rem)]">
-      <div className="relative grid grid-cols-[1.1fr_1fr] items-center gap-8 overflow-hidden rounded-[28px] bg-black p-[clamp(2rem,5vw,4rem)] text-white max-md:grid-cols-1 max-md:gap-4 max-md:rounded-[22px]">
+      <div className="relative grid grid-cols-[1.1fr_1fr] items-center gap-8 overflow-hidden rounded-[6px] bg-vino p-[clamp(2rem,5vw,4rem)] text-white max-md:grid-cols-1 max-md:gap-4 max-md:rounded-[22px]">
         <div>
-          <h2 className="ancho mb-3 text-[clamp(2rem,4vw,3.4rem)] leading-none font-extrabold tracking-[-.02em] text-balance">¿No sabes cuál elegir?</h2>
+          <h2 className="titulo-bloque mb-4 text-balance"><span className="titular">¿No sabes</span> <span className="cursiva text-oro">cuál elegir?</span></h2>
           <p className="max-w-[34ch] text-[1.05rem] text-white/70">Cuatro preguntas y te mostramos los perfumes que van contigo.</p>
           <p id="invitacion-pregunta" className="mt-8 mb-3.5 text-[1.15rem] font-bold">Empecemos: ¿para quién es el perfume?</p>
           <div role="group" aria-labelledby="invitacion-pregunta" className="flex flex-wrap gap-2.5">
@@ -275,7 +351,7 @@ export function Invitacion() {
                 onPointerLeave={() => setActivo(null)}
                 onBlur={() => setActivo(null)}
                 onClick={() => abrirTest({ genero: g })}
-                className="min-h-[52px] rounded-full px-6 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.45)] transition-colors focus-visible:bg-white focus-visible:text-black focus-visible:outline-white max-md:flex-auto [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-black"
+                className="min-h-[52px] rounded-full px-6 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.45)] transition-colors focus-visible:bg-white focus-visible:text-foreground focus-visible:outline-white max-md:flex-auto [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-vino"
               >
                 {t}
               </button>
@@ -290,7 +366,7 @@ export function Invitacion() {
                 key={c.g}
                 style={varsTono(c.p)}
                 className={cn(
-                  "absolute bottom-0 left-1/2 z-[1] grid w-[205px] origin-[50%_120%] gap-0.5 rounded-[20px] bg-white p-3 pb-3.5 text-black shadow-[0_24px_50px_rgba(0,0,0,.5)] transition-[transform,box-shadow] duration-550 ease-suave max-md:bottom-6 max-md:w-[118px] max-md:rounded-2xl max-md:p-2",
+                  "absolute bottom-0 left-1/2 z-[1] grid w-[205px] origin-[50%_120%] gap-0.5 rounded-[20px] bg-white p-3 pb-3.5 text-foreground shadow-[0_24px_50px_rgba(0,0,0,.5)] transition-[transform,box-shadow] duration-550 ease-suave max-md:bottom-6 max-md:w-[118px] max-md:rounded-2xl max-md:p-2",
                   "[--r:0deg] [--s:1] [--x:0px] [--y:0px] [transform:translateX(calc(-50%_+_var(--x)))_translateY(var(--y))_rotate(var(--r))_scale(var(--s))]",
                   pos[c.g],
                   activo && !on && "[--s:.94]",
@@ -301,7 +377,7 @@ export function Invitacion() {
                   <Frasco p={c.p} alt="" className="drop-shadow-[0_10px_10px_rgba(0,0,0,.15)]" />
                 </span>
                 <span className="text-[.78rem] font-semibold text-acento">{c.t}</span>
-                <span className="ancho text-[.98rem] leading-tight font-bold max-md:text-[.8rem]">{c.p.nombre}</span>
+                <span className="condensada text-[.98rem] leading-tight font-bold max-md:text-[.8rem]">{c.p.nombre}</span>
               </div>
             );
           })}
@@ -317,9 +393,10 @@ export function Vistos() {
   if (vistos.length < 2) return null;
   return (
     <Bloque
-      titulo="Vistos hace poco"
+      titulo="Vistos"
+      cursiva="hace poco"
       id="vistos-titulo"
-      accion={<button onClick={borrarVistos} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-black">Borrar historial</button>}
+      accion={<button onClick={borrarVistos} className="py-1 text-[.92rem] font-medium text-muted-foreground underline underline-offset-[3px] hover:text-vino">Borrar historial</button>}
     >
       <Riel chica lista={vistos} onAbrir={(p) => abrirFicha(p.id, vistos)} />
     </Bloque>

@@ -163,11 +163,11 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
         </div>
         {lista.length > 1 && (
           <div className="js-ficha-nav absolute inset-x-0 bottom-5 flex items-center justify-center gap-4 text-white max-md:bottom-3">
-            <button aria-label="Perfume anterior" onClick={() => pasar(-1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-black">
+            <button aria-label="Perfume anterior" onClick={() => pasar(-1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-vino">
               <ChevronLeft className="size-[22px]" strokeWidth={1.8} />
             </button>
             <p className="min-w-[4.5rem] text-center text-[.9rem] tabular-nums opacity-80">{pos + 1} de {lista.length}</p>
-            <button aria-label="Perfume siguiente" onClick={() => pasar(1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-black">
+            <button aria-label="Perfume siguiente" onClick={() => pasar(1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-vino">
               <ChevronRight className="size-[22px]" strokeWidth={1.8} />
             </button>
           </div>
@@ -186,7 +186,7 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
       >
         <div className="js-ficha-texto">
           <p className="font-medium text-muted-foreground">{p.marca}</p>
-          <DialogTitle className="ancho mt-1 mb-3.5 text-[clamp(2rem,3.6vw,3.2rem)] leading-none font-extrabold tracking-[-.02em] text-balance">{p.nombre}</DialogTitle>
+          <DialogTitle className="condensada mt-1 mb-3.5 text-[clamp(2rem,3.6vw,3.2rem)] leading-none font-extrabold tracking-[-.02em] text-balance">{p.nombre}</DialogTitle>
           <p className="mb-4 flex flex-wrap gap-1.5">
             <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-background px-3 text-[.85rem]"><Gota color={f.luz} />{f.nombre}</span>
             <span className="inline-flex h-[30px] items-center rounded-full bg-background px-3 text-[.85rem]">{mayus(generoTxt[p.genero] || "")}</span>
@@ -253,7 +253,7 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
         {/* Barra de compra: queda fija abajo mientras lees */}
         <div className="sticky bottom-0 z-[3] -mx-(--pad) mt-auto flex items-center gap-2 border-t border-border bg-white/90 px-(--pad) pt-3.5 pb-[calc(.9rem+env(safe-area-inset-bottom))] backdrop-blur-md">
           <div className="min-w-0 flex-1">
-            <p className={cn("leading-tight", tienePrecio(p) ? "ancho text-[1.45rem] font-extrabold" : "text-[1.02rem] font-bold max-md:text-[.92rem]")}>{precioTxt(p)}</p>
+            <p className={cn("leading-tight", tienePrecio(p) ? "condensada text-[1.45rem] font-extrabold" : "text-[1.02rem] font-bold max-md:text-[.92rem]")}>{precioTxt(p)}</p>
             {!hayWhatsapp && <p className="mt-0.5 text-[.8rem] leading-snug text-muted-foreground">Pronto podrás pedirlo aquí por WhatsApp</p>}
           </div>
           {wa && (
@@ -262,10 +262,10 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
               <span className="max-[380px]:sr-only">Pedir por WhatsApp</span>
             </a>
           )}
-          <BotonFav p={p} className="size-12 flex-none bg-white shadow-[inset_0_0_0_1.5px_var(--border)] hover:shadow-[inset_0_0_0_1.5px_#000] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--acento)]" />
+          <BotonFav p={p} className="size-12 flex-none bg-white shadow-[inset_0_0_0_1.5px_var(--border)] hover:shadow-[inset_0_0_0_1.5px_var(--vino)] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--acento)]" />
           <Tooltip>
             <TooltipTrigger asChild>
-              <button onClick={compartir} aria-label="Compartir este perfume" className="grid size-12 flex-none place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--border)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_#000]">
+              <button onClick={compartir} aria-label="Compartir este perfume" className="grid size-12 flex-none place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--border)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--vino)]">
                 <Share className="size-5" strokeWidth={1.7} />
               </button>
             </TooltipTrigger>
