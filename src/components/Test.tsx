@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useEsCelular } from "@/hooks/use-medida";
 import { useTienda } from "@/estado";
 import {
-  FAMILIAS, PERFUMES, VECINAS, elegirPara, enGenero, fam, filtrar, puntuar, reduceMotion, varsTono, type Respuestas,
+  FAMILIAS, PERFUMES, VECINAS, elegirPara, enGenero, fam, filtrar, puntuar, reduceMotion, varsFamilia, varsTono, type Respuestas,
 } from "@/lib/tienda";
 import type { Momento, Perfume } from "@/data/tipos";
 import { Frasco, IconoMomento } from "./piezas";
@@ -51,7 +51,7 @@ export function Test() {
       <DialogContent
         aria-describedby={undefined}
         className={cn(
-          "block max-h-[calc(100dvh-2rem)] w-[min(760px,calc(100vw-2rem))] max-w-none! overflow-y-auto overscroll-contain rounded-[26px] border-0 bg-white px-[clamp(1.3rem,4vw,2.6rem)] pt-9 pb-7",
+          "block max-h-[calc(100dvh-2rem)] w-[min(760px,calc(100vw-2rem))] max-w-none! overflow-y-auto overscroll-contain rounded-[26px] border-0 bg-card px-[clamp(1.3rem,4vw,2.6rem)] pt-9 pb-7",
           "[&>[data-slot=dialog-close]]:grid [&>[data-slot=dialog-close]]:size-[42px] [&>[data-slot=dialog-close]]:place-items-center [&>[data-slot=dialog-close]]:rounded-full [&>[data-slot=dialog-close]]:bg-background [&>[data-slot=dialog-close]]:opacity-100 [&>[data-slot=dialog-close]_svg]:size-5",
           celular && "top-auto bottom-0 max-h-[92dvh] w-screen translate-y-0 rounded-b-none px-4 pt-6 pb-[calc(1.4rem+env(safe-area-inset-bottom))] data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100",
         )}
@@ -169,7 +169,7 @@ function Visual({ q, o, on }: { q: Pregunta; o: Opcion; on: boolean }) {
   }
   if (q.tipo === "icono")
     return (
-      <span className="grid size-11 flex-none place-items-center rounded-full bg-white text-foreground max-md:size-9">
+      <span className="grid size-11 flex-none place-items-center rounded-full bg-card text-foreground max-md:size-9">
         <IconoMomento m={o.v as Momento} className="size-6" />
       </span>
     );
@@ -177,7 +177,7 @@ function Visual({ q, o, on }: { q: Pregunta; o: Opcion; on: boolean }) {
   return (
     <span aria-hidden="true" className="flex h-11 flex-none items-end gap-1 max-md:h-9">
       {[16, 28, 42].map((h, i) => (
-        <i key={h} className={cn("block w-2.5 rounded-full", i < n ? (on ? "bg-white" : "bg-current") : on ? "bg-white/25" : "bg-black/10")} style={{ height: `${(h / 42) * 100}%` }} />
+        <i key={h} className={cn("block w-2.5 rounded-full", i < n ? (on ? "bg-card" : "bg-current") : on ? "bg-white/25" : "bg-black/10")} style={{ height: `${(h / 42) * 100}%` }} />
       ))}
     </span>
   );
@@ -196,7 +196,7 @@ function Resultado({ r, repetir, abrirFicha, verTodos }: { r: Respuestas; repeti
   const fa = fam(f);
 
   return (
-    <div style={{ "--c": fa.luz, "--t": fa.tinta } as React.CSSProperties}>
+    <div style={varsFamilia(fa.nombre)}>
       <p className="js-entra text-[.9rem] font-semibold text-[color-mix(in_srgb,var(--t)_80%,#000)]">Tu aroma ideal</p>
       <DialogTitle className="js-entra condensada mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">
         {tituloAroma[f] || fa.nombre} {tituloMomento[r.momento || "ambos"]}

@@ -117,8 +117,8 @@ export function Riel({ lista, chica = false, onAbrir }: { lista: Perfume[]; chic
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious className="top-[38%] left-3 size-11 border-0 bg-white shadow-md disabled:hidden max-md:hidden" />
-      <CarouselNext className="top-[38%] right-3 size-11 border-0 bg-white shadow-md disabled:hidden max-md:hidden" />
+      <CarouselPrevious className="top-[38%] left-3 size-11 border-0 bg-card shadow-md disabled:hidden max-md:hidden" />
+      <CarouselNext className="top-[38%] right-3 size-11 border-0 bg-card shadow-md disabled:hidden max-md:hidden" />
     </Carousel>
   );
 }
@@ -205,7 +205,7 @@ export function Colecciones() {
       id="col-titulo"
       accion={
         <Tabs value={k} onValueChange={setK} className="max-w-full">
-          <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-white p-1">
+          <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-card p-1">
             {PESTANAS.map((x) => (
               <TabsTrigger key={x.k} value={x.k} aria-controls="col-panel" className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-vino data-[state=active]:text-primary-foreground data-[state=active]:shadow-none">
                 {x.t}
@@ -307,7 +307,7 @@ export function Aromas() {
             <p className="col-start-1 mt-4 text-[.85rem] font-semibold text-[color-mix(in_srgb,var(--t)_85%,#000)]">Las notas que más se repiten</p>
             <p className="col-start-1 mt-1.5 flex flex-wrap gap-1.5">
               {notasFrecuentes(k).map((n) => (
-                <span key={n} className="rounded-full bg-white/55 px-3 py-1 text-[.88rem] text-[#2a2826]">{n}</span>
+                <span key={n} className="rounded-full bg-white/55 px-3 py-1 text-[.88rem] text-foreground">{n}</span>
               ))}
             </p>
             <Button
@@ -328,7 +328,7 @@ export function Aromas() {
                 <span className="grid h-[clamp(150px,19vw,250px)] w-full transition-transform duration-450 ease-suave [grid-template:minmax(0,1fr)/minmax(0,1fr)] group-hover/fr:-translate-y-2.5 max-md:h-[150px]">
                   <Frasco p={p} alt="" className="object-bottom drop-shadow-[0_16px_16px_rgba(0,0,0,.18)]" />
                 </span>
-                <span className="text-[.85rem] leading-tight font-semibold text-[#2a2826]">{p.nombre}</span>
+                <span className="text-[.85rem] leading-tight font-semibold text-foreground">{p.nombre}</span>
               </button>
             ))}
           </div>
@@ -368,7 +368,7 @@ export function Invitacion() {
                 onPointerLeave={() => setActivo(null)}
                 onBlur={() => setActivo(null)}
                 onClick={() => abrirTest({ genero: g })}
-                className="min-h-[52px] rounded-full px-6 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.45)] transition-colors focus-visible:bg-white focus-visible:text-foreground focus-visible:outline-white max-md:flex-auto [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-vino"
+                className="min-h-[52px] rounded-full px-6 font-semibold shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.45)] transition-colors focus-visible:bg-card focus-visible:text-foreground focus-visible:outline-white max-md:flex-auto [@media(hover:hover)]:hover:bg-card [@media(hover:hover)]:hover:text-vino"
               >
                 {t}
               </button>
@@ -383,7 +383,7 @@ export function Invitacion() {
                 key={c.g}
                 style={varsTono(c.p)}
                 className={cn(
-                  "absolute bottom-0 left-1/2 z-[1] grid w-[205px] origin-[50%_120%] gap-0.5 rounded-[20px] bg-white p-3 pb-3.5 text-foreground shadow-[0_24px_50px_rgba(0,0,0,.5)] transition-[transform,box-shadow] duration-550 ease-suave max-md:bottom-6 max-md:w-[118px] max-md:rounded-2xl max-md:p-2",
+                  "absolute bottom-0 left-1/2 z-[1] grid w-[205px] origin-[50%_120%] gap-0.5 rounded-[20px] bg-card p-3 pb-3.5 text-foreground shadow-[0_24px_50px_rgba(0,0,0,.5)] transition-[transform,box-shadow] duration-550 ease-suave max-md:bottom-6 max-md:w-[118px] max-md:rounded-2xl max-md:p-2",
                   "[--r:0deg] [--s:1] [--x:0px] [--y:0px] [transform:translateX(calc(-50%_+_var(--x)))_translateY(var(--y))_rotate(var(--r))_scale(var(--s))]",
                   pos[c.g],
                   activo && !on && "[--s:.94]",

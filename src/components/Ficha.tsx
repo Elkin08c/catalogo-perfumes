@@ -29,8 +29,8 @@ export function Ficha() {
       <DialogContent
         aria-describedby={undefined}
         className={cn(
-          "block h-[min(820px,calc(100dvh-2rem))] w-[min(1180px,calc(100vw-2rem))] max-w-none! overflow-hidden rounded-[26px] border-0 bg-white p-0 sm:max-w-none",
-          "[&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4 [&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:grid [&>[data-slot=dialog-close]]:size-11 [&>[data-slot=dialog-close]]:place-items-center [&>[data-slot=dialog-close]]:rounded-full [&>[data-slot=dialog-close]]:bg-white [&>[data-slot=dialog-close]]:opacity-100 [&>[data-slot=dialog-close]]:shadow-md [&>[data-slot=dialog-close]_svg]:size-5",
+          "block h-[min(820px,calc(100dvh-2rem))] w-[min(1180px,calc(100vw-2rem))] max-w-none! overflow-hidden rounded-[26px] border-0 bg-card p-0 sm:max-w-none",
+          "[&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4 [&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:grid [&>[data-slot=dialog-close]]:size-11 [&>[data-slot=dialog-close]]:place-items-center [&>[data-slot=dialog-close]]:rounded-full [&>[data-slot=dialog-close]]:bg-card [&>[data-slot=dialog-close]]:opacity-100 [&>[data-slot=dialog-close]]:shadow-md [&>[data-slot=dialog-close]_svg]:size-5",
           "max-md:h-dvh max-md:w-screen max-md:overflow-y-auto max-md:rounded-none",
         )}
       >
@@ -163,11 +163,11 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
         </div>
         {lista.length > 1 && (
           <div className="js-ficha-nav absolute inset-x-0 bottom-5 flex items-center justify-center gap-4 text-white max-md:bottom-3">
-            <button aria-label="Perfume anterior" onClick={() => pasar(-1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-vino">
+            <button aria-label="Perfume anterior" onClick={() => pasar(-1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-card hover:text-vino">
               <ChevronLeft className="size-[22px]" strokeWidth={1.8} />
             </button>
             <p className="min-w-[4.5rem] text-center text-[.9rem] tabular-nums opacity-80">{pos + 1} de {lista.length}</p>
-            <button aria-label="Perfume siguiente" onClick={() => pasar(1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-white hover:text-vino">
+            <button aria-label="Perfume siguiente" onClick={() => pasar(1)} className="grid size-[46px] place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.5)] transition-colors hover:bg-card hover:text-vino">
               <ChevronRight className="size-[22px]" strokeWidth={1.8} />
             </button>
           </div>
@@ -262,10 +262,10 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
               <span className="max-[380px]:sr-only">Pedir por WhatsApp</span>
             </a>
           )}
-          <BotonFav p={p} className="size-12 flex-none bg-white shadow-[inset_0_0_0_1.5px_var(--border)] hover:shadow-[inset_0_0_0_1.5px_var(--vino)] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--acento)]" />
+          <BotonFav p={p} className="size-12 flex-none bg-card shadow-[inset_0_0_0_1.5px_var(--border)] hover:shadow-[inset_0_0_0_1.5px_var(--vino)] aria-pressed:shadow-[inset_0_0_0_1.5px_var(--acento)]" />
           <Tooltip>
             <TooltipTrigger asChild>
-              <button onClick={compartir} aria-label="Compartir este perfume" className="grid size-12 flex-none place-items-center rounded-full bg-white shadow-[inset_0_0_0_1.5px_var(--border)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--vino)]">
+              <button onClick={compartir} aria-label="Compartir este perfume" className="grid size-12 flex-none place-items-center rounded-full bg-card shadow-[inset_0_0_0_1.5px_var(--border)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--vino)]">
                 <Share className="size-5" strokeWidth={1.7} />
               </button>
             </TooltipTrigger>

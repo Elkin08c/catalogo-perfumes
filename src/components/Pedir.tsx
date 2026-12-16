@@ -75,7 +75,7 @@ export function Pedir() {
           })}
         </ol>
 
-        <div className="grid gap-3.5 rounded-[22px] bg-white p-5">
+        <div className="grid gap-3.5 rounded-[22px] bg-card p-5">
           {!n ? (
             <>
               <p className="max-w-[46ch]">¿Te gustan varios? Guárdalos con el corazón y pídelos todos juntos en un solo mensaje.</p>
@@ -113,13 +113,13 @@ export function Pedir() {
       </div>
 
       {/* Vista previa del chat con un perfume real (tu primer favorito, o uno destacado) */}
-      <figure ref={chat} aria-label="Ejemplo de cómo se ve el pedido en WhatsApp" className="relative m-0 overflow-hidden rounded-[28px] bg-[#ECE6DD] shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)]">
+      <figure ref={chat} aria-label="Ejemplo de cómo se ve el pedido en WhatsApp" className="relative m-0 overflow-hidden rounded-[28px] bg-celda shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)]">
         <div className="flex items-center gap-3 bg-vino px-5 py-4 text-white">
-          <span aria-hidden="true" className="condensada grid size-10 place-items-center rounded-full bg-white font-black text-foreground">{TIENDA.nombre.trim().charAt(0).toUpperCase()}</span>
+          <span aria-hidden="true" className="condensada grid size-10 place-items-center rounded-full bg-card font-black text-foreground">{TIENDA.nombre.trim().charAt(0).toUpperCase()}</span>
           <span className="grid leading-tight"><strong>{TIENDA.nombre}</strong><span className="text-[.8rem] text-white/60">WhatsApp</span></span>
         </div>
         <div className="flex min-h-[380px] flex-col gap-2.5 px-4 pt-6 pb-7 max-[900px]:min-h-0">
-          <div className={cn("js-b1 relative max-w-[84%] self-end rounded-2xl rounded-br-[5px] bg-[#D9FDD3] px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([1, 2]) && "opacity-35", marcada(2))}>
+          <div className={cn("js-b1 relative max-w-[84%] self-end rounded-2xl rounded-br-[5px] bg-[#F7E9D5] px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([1, 2]) && "opacity-35", marcada(2))}>
             <span style={varsTono(ejemplo)} className={cn("-mx-1.5 -mt-1 mb-2 flex items-center gap-3 rounded-xl bg-white/70 p-2 transition-shadow duration-300", paso === 1 && "shadow-[0_0_0_2px_var(--vino)]")}>
               <span className="grid h-[54px] w-[46px] flex-none rounded-[9px] bg-celda p-[5px] [grid-template:minmax(0,1fr)/minmax(0,1fr)]"><Frasco p={ejemplo} alt="" /></span>
               <span className="grid leading-tight">
@@ -128,21 +128,21 @@ export function Pedir() {
               </span>
             </span>
             <span>{varios ? `Hola ${TIENDA.nombre}, me interesan estos perfumes: ${listaFavs.map((p) => p.nombre).join(", ")}. ¿Me confirman precios y disponibilidad?` : mensajePerfume(ejemplo)}</span>
-            <span aria-hidden="true" className="mt-1 flex items-center justify-end gap-1 text-[.72rem] text-[#667]">Enviado <CheckCheck className="size-[15px] text-[#34B7F1]" strokeWidth={1.8} /></span>
+            <span aria-hidden="true" className="mt-1 flex items-center justify-end gap-1 text-[.72rem] text-muted-foreground">Enviado <CheckCheck className="size-[15px] text-ambar" strokeWidth={1.8} /></span>
           </div>
           <div className="grid justify-items-start [&>*]:[grid-area:1/1]">
-            <div aria-hidden="true" className="js-escribiendo invisible hidden gap-1 rounded-2xl rounded-bl-[5px] bg-white px-3.5 py-3.5">
+            <div aria-hidden="true" className="js-escribiendo invisible hidden gap-1 rounded-2xl rounded-bl-[5px] bg-card px-3.5 py-3.5">
               {[0, 0.15, 0.3].map((d) => <i key={d} className="size-[7px] rounded-full bg-[#9a9a9a] [animation:punto_1s_infinite]" style={{ animationDelay: `${d}s` }} />)}
             </div>
-            <div className={cn("js-b2 max-w-[84%] rounded-2xl rounded-bl-[5px] bg-white px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([3]) && "opacity-35", marcada(3))}>
+            <div className={cn("js-b2 max-w-[84%] rounded-2xl rounded-bl-[5px] bg-card px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([3]) && "opacity-35", marcada(3))}>
               ¡Hola! Con gusto. Te confirmamos el precio, si está disponible y cómo te lo enviamos.
             </div>
           </div>
-          <div className={cn("js-b3 max-w-[84%] self-end rounded-2xl rounded-br-[5px] bg-[#D9FDD3] px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-opacity duration-300 max-md:text-[.9rem]", tenue([3]) && "opacity-35")}>
+          <div className={cn("js-b3 max-w-[84%] self-end rounded-2xl rounded-br-[5px] bg-[#F7E9D5] px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-opacity duration-300 max-md:text-[.9rem]", tenue([3]) && "opacity-35")}>
             ¡Perfecto, lo quiero! 🙌
           </div>
         </div>
-        <figcaption className="border-t border-black/5 px-5 py-3 text-[.82rem] text-[#6b6457]">Así se ve el mensaje que nos llega</figcaption>
+        <figcaption className="border-t border-black/5 px-5 py-3 text-[.82rem] text-muted-foreground">Así se ve el mensaje que nos llega</figcaption>
       </figure>
 
       {(TIENDA.ayuda || []).length > 0 && (

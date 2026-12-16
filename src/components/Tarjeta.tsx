@@ -20,13 +20,13 @@ export function Tarjeta({ p, onAbrir, chica = false, className }: { p: Perfume; 
         {!chica && (
           <span className="pointer-events-none absolute top-3 left-3 z-[2] flex flex-col items-start gap-1 max-md:top-2 max-md:left-2">
             {p.etiqueta && <span className="rounded-full bg-vino px-2.5 py-1 text-xs font-semibold text-white">{p.etiqueta}</span>}
-            <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/75 pr-2.5 pl-2 text-xs font-semibold text-[#2a2826] max-md:h-6 max-md:text-[.7rem]">
+            <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-white/75 pr-2.5 pl-2 text-xs font-semibold text-foreground max-md:h-6 max-md:text-[.7rem]">
               <Gota color={fam(p.familia).luz} className="size-[9px]" />
               {familiaCorta(p.familia)}
             </span>
           </span>
         )}
-        {!chica && <BotonFav p={p} className="absolute top-2 right-2 z-[3] size-10 bg-white/75 hover:bg-white max-md:size-9" />}
+        {!chica && <BotonFav p={p} className="absolute top-2 right-2 z-[3] size-10 bg-white/75 hover:bg-card max-md:size-9" />}
         <Frasco
           p={p}
           className="relative z-[1] object-bottom drop-shadow-[0_10px_12px_rgba(0,0,0,.12)] transition-transform duration-500 ease-suave group-hover/card:-translate-y-2 group-hover/card:scale-[1.03]"

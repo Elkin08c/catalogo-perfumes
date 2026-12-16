@@ -77,7 +77,7 @@ export function BuscadorRapido() {
         <Command
           // sin acentos: "azahar" encuentra "Azahar", "oud" encuentra "Oud"
           filter={(valor, busqueda) => (sinAcentos(valor).includes(sinAcentos(busqueda)) ? 1 : 0)}
-          className="rounded-3xl bg-white [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[.8rem] [&_[cmdk-group-heading]]:text-muted-foreground"
+          className="rounded-3xl bg-card [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[.8rem] [&_[cmdk-group-heading]]:text-muted-foreground"
         >
           <CommandInput ref={entrada} value={q} onValueChange={setQ} placeholder="Busca por nombre, marca o nota" className="h-14 text-base" />
           <CommandList className="max-h-[min(60vh,460px)] p-1.5">
@@ -183,7 +183,7 @@ export function PanelFavoritos() {
                     <span className="truncate font-bold">{p.nombre}</span>
                   </span>
                 </button>
-                <button onClick={() => alternarFav(p.id)} aria-label={`Quitar ${p.nombre} de favoritos`} className="grid size-9 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-vino">
+                <button onClick={() => alternarFav(p.id)} aria-label={`Quitar ${p.nombre} de favoritos`} className="grid size-9 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-vino">
                   <X className="size-4" />
                 </button>
               </li>

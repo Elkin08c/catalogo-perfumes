@@ -236,7 +236,7 @@ export function Portada() {
               Ver {p.nombre}
             </button>
             {wa && (
-              <a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.6)] transition-colors hover:bg-white hover:text-vino">
+              <a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-white no-underline shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.6)] transition-colors hover:bg-card hover:text-vino">
                 Pedir por WhatsApp
               </a>
             )}

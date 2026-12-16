@@ -26,53 +26,23 @@ export const ORIGENES: Record<string, { nombre: string; marcas: string[] }> = {
 };
 export const origenDe = (p: Perfume) => (ORIGENES.arabe.marcas.includes(p.marca) ? "arabe" : ORIGENES.disenador.marcas.includes(p.marca) ? "disenador" : "nicho");
 
-/* ---------- Color propio de cada perfume (sacado de su frasco) ---------- */
-function hexHsl(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, s, l];
-}
-const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
-/** Luminancia relativa (WCAG) de un color HSL; redondea igual que hsl() para medir el color que se pinta */
-function luz(h: number, s: number, l: number) {
-  s = Math.round(s * 100) / 100; l = Math.round(l * 100) / 100; h = Math.round(h);
-  const k = (n: number) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
-  const c = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(c(0)) + 0.7152 * lin(c(8)) + 0.0722 * lin(c(4));
-}
-const contraste = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+/* ---------- Frascos: la foto trae el color, la superficie es de la casa ---------- */
 export const claveImg = (p: Perfume) => (p.imagen || "").split("/").pop()!.replace(/\.\w+$/, "");
 export const tieneTono = (p: Perfume) => Boolean(TONOS[claveImg(p)]);
 
 export interface Tono { fondo: string; gigante: string; celda: string; "celda-h": string; acento: string }
-const cacheTono = new Map<string, Tono>();
-export function tono(p: Perfume): Tono {
-  const hecho = cacheTono.get(p.id);
-  if (hecho) return hecho;
-  const [h, s] = hexHsl(TONOS[claveImg(p)] || fam(p.familia).tinta);
-  // el acento (texto chico sobre la tarjeta) baja de luz hasta leerse bien: 4.5:1 incluso sobre el color de hover
-  const sa = Math.min(Math.max(s, 0.25), 0.6), fondoH = luz(h, Math.min(s, 0.4), 0.85);
-  let la = 0.4;
-  while (la > 0.15 && contraste(luz(h, sa, la), fondoH) < 4.6) la -= 0.01; // 4.6: margen por redondeo del navegador
-  const t: Tono = {
-    fondo: hsl(h, Math.min(s, 0.5), 0.2), // portada y ficha
-    gigante: hsl(h, Math.min(s, 0.45), 0.28), // nombre gigante sobre el fondo
-    celda: hsl(h, Math.min(s, 0.3), 0.9), // tarjeta
-    "celda-h": hsl(h, Math.min(s, 0.4), 0.85),
-    acento: hsl(h, sa, la),
-  };
-  cacheTono.set(p.id, t);
-  return t;
+/* Paleta Vino y ámbar: todos los frascos comparten las mismas superficies,
+   para que el único color suelto sea el de la foto. Se deja como función
+   por si algún día se quiere volver a teñir por perfume. */
+const TONO_CASA: Tono = { fondo: "#5A1620", gigante: "#6A1C27", celda: "#E9DCC7", "celda-h": "#E2D2B9", acento: "#804814" };
+export function tono(_p: Perfume): Tono {
+  return TONO_CASA;
 }
 /** Variables CSS del perfume para un style={} */
 export const varsTono = (p: Perfume) =>
   Object.fromEntries(Object.entries(tono(p)).map(([k, v]) => [`--${k}`, v])) as CSSProperties;
-export const varsFamilia = (k: string) => ({ "--c": fam(k).luz, "--t": fam(k).tinta }) as CSSProperties;
+/** El panel de cada familia: arena y vino para todas; la familia se distingue por su gota de color */
+export const varsFamilia = (_k?: string) => ({ "--c": "#E9DCC7", "--t": "#5A1620" }) as CSSProperties;
 
 /* ---------- Descriptor corto: "Vainilla, orquídea y mandarina" ---------- */
 export function acorde(p: Perfume) {

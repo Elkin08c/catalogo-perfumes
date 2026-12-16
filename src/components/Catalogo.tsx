@@ -140,7 +140,7 @@ export function Catalogo() {
               clearTimeout(espera.current);
               espera.current = setTimeout(() => cambiarFiltros({ texto: v }), 160);
             }}
-            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-white pr-4 pl-11 outline-none transition-colors placeholder:text-[#8b8a85] focus:border-vino"
+            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-card pr-4 pl-11 outline-none transition-colors placeholder:text-[#8b8a85] focus:border-vino"
           />
         </label>
         <ToggleGroup
@@ -148,7 +148,7 @@ export function Catalogo() {
           value={filtros.genero}
           onValueChange={(v) => v && cambiarFiltros({ genero: v, marca: null })}
           aria-label="Para quién"
-          className="h-[46px] rounded-full bg-white p-1 max-md:min-w-0 max-md:flex-1"
+          className="h-[46px] rounded-full bg-card p-1 max-md:min-w-0 max-md:flex-1"
         >
           {GENEROS.map(([v, t]) => (
             <ToggleGroupItem
@@ -162,14 +162,14 @@ export function Catalogo() {
         </ToggleGroup>
         <button
           onClick={() => setPanel(true)}
-          className="group/f inline-flex h-[46px] flex-none items-center gap-2 rounded-full bg-white px-4 text-[.92rem] font-semibold transition-colors hover:bg-vino hover:text-white"
+          className="group/f inline-flex h-[46px] flex-none items-center gap-2 rounded-full bg-card px-4 text-[.92rem] font-semibold transition-colors hover:bg-vino hover:text-white"
         >
           <SlidersHorizontal className="size-5" strokeWidth={1.7} />
           <span className="max-md:sr-only">Filtros</span>
-          {nPanel > 0 && <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-vino px-1.5 text-xs text-white group-hover/f:bg-white group-hover/f:text-foreground">{nPanel}</span>}
+          {nPanel > 0 && <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-vino px-1.5 text-xs text-white group-hover/f:bg-card group-hover/f:text-foreground">{nPanel}</span>}
         </button>
         <Select value={filtros.orden} onValueChange={(v) => cambiarFiltros({ orden: v })}>
-          <SelectTrigger aria-label="Ordenar" className="h-[46px]! flex-none gap-2 rounded-full border-0 bg-white px-4 text-[.92rem] font-semibold shadow-none max-md:hidden">
+          <SelectTrigger aria-label="Ordenar" className="h-[46px]! flex-none gap-2 rounded-full border-0 bg-card px-4 text-[.92rem] font-semibold shadow-none max-md:hidden">
             <span className="font-medium text-muted-foreground">Ordenar</span>
             <SelectValue />
           </SelectTrigger>
@@ -251,7 +251,7 @@ export function Catalogo() {
                   <button
                     key={n}
                     onClick={() => cambiarFiltros({ texto: n })}
-                    className="h-9 rounded-full bg-white px-3.5 text-[.88rem] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-vino hover:text-white"
+                    className="h-9 rounded-full bg-card px-3.5 text-[.88rem] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:bg-vino hover:text-white"
                   >
                     {n}
                   </button>

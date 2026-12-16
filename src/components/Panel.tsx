@@ -30,7 +30,7 @@ export function Panel({
   if (celular) {
     return (
       <Drawer open={abierto} onOpenChange={cambiar}>
-        <DrawerContent className="gap-0 rounded-t-3xl border-0 bg-white data-[vaul-drawer-direction=bottom]:max-h-[90dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl">
+        <DrawerContent className="gap-0 rounded-t-3xl border-0 bg-card data-[vaul-drawer-direction=bottom]:max-h-[90dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl">
           <DrawerHeader className={cn(cabeza, "pt-3")}>
             <DrawerTitle className={tituloClase}>{titulo}</DrawerTitle>
             <DrawerDescription className={desc}>{descripcion}</DrawerDescription>
@@ -43,7 +43,7 @@ export function Panel({
   }
   return (
     <Sheet open={abierto} onOpenChange={cambiar}>
-      <SheetContent side="right" className="w-[min(440px,100vw)]! max-w-none! gap-0 rounded-l-3xl bg-white p-0">
+      <SheetContent side="right" className="w-[min(440px,100vw)]! max-w-none! gap-0 rounded-l-3xl bg-card p-0">
         <SheetHeader className={cabeza}>
           <SheetTitle className={tituloClase}>{titulo}</SheetTitle>
           <SheetDescription className={desc}>{descripcion}</SheetDescription>
