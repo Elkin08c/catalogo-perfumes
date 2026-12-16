@@ -21,11 +21,12 @@ const ETAPAS = [
 ] as const;
 
 /* Dónde aparecen las palabras de cada etapa alrededor del frasco */
+/* En celular se miden dentro del escenario, que queda entre el título y las etapas */
 const LUGARES = [
-  "left-[7%] top-[27%] -rotate-[4deg] max-md:left-[4%] max-md:top-[21%]",
-  "right-[6%] top-[22%] rotate-[3deg] max-md:right-[4%] max-md:top-[29%]",
-  "left-[12%] top-[64%] rotate-[2deg] max-md:left-[5%] max-md:top-[66%]",
-  "right-[10%] top-[68%] -rotate-[3deg] max-md:right-[5%] max-md:top-[73%]",
+  "left-[7%] top-[27%] -rotate-[4deg] max-md:left-[3%] max-md:top-[3%]",
+  "right-[6%] top-[22%] rotate-[3deg] max-md:right-[3%] max-md:top-[17%]",
+  "left-[12%] top-[64%] rotate-[2deg] max-md:left-[4%] max-md:top-[68%]",
+  "right-[10%] top-[68%] -rotate-[3deg] max-md:right-[4%] max-md:top-[82%]",
 ];
 
 /**
@@ -72,7 +73,7 @@ export function Notas() {
   const todas = etapas.flatMap((e) => e.notas).join(" · ").toUpperCase();
 
   return (
-    <section ref={raiz} aria-labelledby="notas-titulo" className="relative mt-[clamp(4rem,9vw,7.5rem)] h-[100svh] min-h-[600px] overflow-hidden bg-background motion-reduce:h-auto motion-reduce:pb-16">
+    <section ref={raiz} aria-labelledby="notas-titulo" className="relative mt-[clamp(4rem,9vw,7.5rem)] h-[100svh] min-h-[600px] overflow-hidden bg-background motion-reduce:h-auto motion-reduce:pb-16 max-md:motion-safe:flex max-md:motion-safe:flex-col">
       <div className="contenedor relative z-10 flex flex-wrap items-start justify-between gap-4 pt-[calc(var(--top-alto)+1.5rem)]">
         <div>
           <Titulo id="notas-titulo" titular="Cómo huele" cursiva="con el tiempo" />
@@ -90,8 +91,11 @@ export function Notas() {
         )}
       </div>
 
+      {/* Escenario: el frasco y las notas que vuelan. En celular ocupa solo el espacio
+          libre entre el título y las etapas, para que nada tape el texto. */}
+      <div className="md:motion-safe:absolute md:motion-safe:inset-0 max-md:motion-safe:relative max-md:motion-safe:mt-3 max-md:motion-safe:mb-[calc(76px+env(safe-area-inset-bottom)+7.5rem)] max-md:motion-safe:min-h-0 max-md:motion-safe:flex-1">
       {/* El frasco dentro de un anillo con todas sus notas */}
-      <div className="absolute top-1/2 left-1/2 aspect-square w-[min(60svh,84vw)] -translate-x-1/2 -translate-y-[44%] motion-reduce:relative motion-reduce:top-auto motion-reduce:left-auto motion-reduce:mx-auto motion-reduce:mt-6 motion-reduce:translate-x-0 motion-reduce:translate-y-0 max-md:-translate-y-[40%]">
+      <div className="relative mx-auto mt-6 aspect-square w-[min(60svh,84vw)] motion-safe:absolute motion-safe:top-1/2 motion-safe:left-1/2 motion-safe:mx-0 motion-safe:mt-0 motion-safe:-translate-x-1/2 md:motion-safe:-translate-y-[44%] max-md:motion-safe:h-[min(100%,84vw)] max-md:motion-safe:w-auto max-md:motion-safe:-translate-y-1/2">
       <div className="js-frasco-notas relative grid size-full place-items-center">
         <svg aria-hidden="true" viewBox="0 0 1000 1000" className="js-anillo absolute inset-0 size-full">
           <defs><path id="notas-anillo" d="M500,40 a460,460 0 1,1 0,920 a460,460 0 1,1 0,-920" /></defs>
@@ -111,12 +115,13 @@ export function Notas() {
         {etapas.map((e, n) => (
           <div key={e.k} className={`js-etapa-${n} absolute inset-0`}>
             {e.notas.slice(0, 4).map((nota, j) => (
-              <span key={nota} className={cn("js-palabra titular invisible absolute text-[clamp(2rem,5.6vw,5.4rem)] text-vino max-md:text-[clamp(1.6rem,8.4vw,2.6rem)]", LUGARES[j])}>
+              <span key={nota} className={cn("js-palabra titular invisible absolute text-[clamp(2rem,5.6vw,5.4rem)] text-vino max-md:text-[clamp(1.05rem,min(7vw,3.4svh),2.2rem)]", LUGARES[j])}>
                 {nota}
               </span>
             ))}
           </div>
         ))}
+      </div>
       </div>
 
       {/* Abajo: en qué etapa vas */}
@@ -125,7 +130,7 @@ export function Notas() {
           {etapas.map((e, n) => (
             <span key={e.k} className={`js-paso-${n} grid opacity-40`}>
               <span className="cursiva text-[1.35rem] text-carmin">{e.t}</span>
-              <span className="text-[.78rem] text-muted-foreground">{e.d}</span>
+              <span className="text-[.78rem] text-muted-foreground [@media(max-height:700px)]:hidden">{e.d}</span>
             </span>
           ))}
         </div>
