@@ -36,4 +36,13 @@ export interface Tienda {
   ayuda?: [string, string][];
   destacados?: string[];
   puertas?: Partial<Record<Genero, string[]>>;
+  /** Selecciones para regalar: cada perfume va con la ocasión en que mejor queda */
+  selecciones?: Seleccion[];
+}
+
+export interface Seleccion {
+  id: string;
+  nombre: string;
+  frase: string;
+  perfumes: [id: string, ocasion: string][];
 }

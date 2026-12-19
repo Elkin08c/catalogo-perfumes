@@ -9,7 +9,7 @@ import type { Perfume } from "@/data/tipos";
 import { useTienda } from "@/estado";
 import {
   DESTACADOS, FAMILIAS, FAMILIAS_CON_PERFUMES, ORIGENES, PERFUMES, TIENDA, buscarPerfume, deFamilia, elegirPara, enGenero, muestraFamilia,
-  notasFrecuentes, origenDe, plural, reduceMotion, tieneTono, varsFamilia, varsTono,
+  SELECCIONES, notasFrecuentes, origenDe, plural, reduceMotion, tieneTono, varsFamilia, varsTono,
 } from "@/lib/tienda";
 import { Frasco, Gota } from "./piezas";
 import { Tarjeta } from "./Tarjeta";
@@ -124,7 +124,7 @@ export function Riel({ lista, chica = false, onAbrir }: { lista: Perfume[]; chic
 }
 
 /* ---------- Galería curva: las tarjetas se doblan como el interior de un cilindro ---------- */
-export function Galeria({ lista, onAbrir, cinta }: { lista: Perfume[]; onAbrir: (p: Perfume) => void; cinta: string }) {
+export function Galeria({ lista, onAbrir, cinta, ocasiones }: { lista: Perfume[]; onAbrir: (p: Perfume) => void; cinta: string; ocasiones?: Record<string, string> }) {
   const [api, setApi] = useState<CarouselApi>();
   const corrida = useRef<SVGTextPathElement>(null);
 
@@ -168,6 +168,7 @@ export function Galeria({ lista, onAbrir, cinta }: { lista: Perfume[]; onAbrir: 
                   <span className="grid leading-tight">
                     <span className="cursiva text-[1.2rem]">{p.nombre}</span>
                     <span className="text-[.8rem] text-muted-foreground">{p.marca}</span>
+                    {ocasiones?.[p.id] && <span className="mt-1 text-[.8rem] font-semibold text-ambar">{ocasiones[p.id]}</span>}
                   </span>
                 </button>
               </div>
@@ -189,8 +190,10 @@ export function Galeria({ lista, onAbrir, cinta }: { lista: Perfume[]; onAbrir: 
 }
 
 /* ---------- Colecciones por origen ---------- */
-const PESTANAS = [
+type Pestana = { k: string; t: string; lista: () => Perfume[]; frase?: string; ocasiones?: Record<string, string> };
+const PESTANAS: Pestana[] = [
   { k: "destacados", t: "Los más pedidos", lista: () => DESTACADOS },
+  ...SELECCIONES.map((s) => ({ k: s.id, t: s.nombre, lista: () => s.lista, frase: s.frase, ocasiones: s.ocasiones })),
   ...Object.entries(ORIGENES).map(([k, o]) => ({ k, t: o.nombre, lista: () => PERFUMES.filter((p) => origenDe(p) === k) })),
 ];
 export function Colecciones() {
@@ -216,17 +219,19 @@ export function Colecciones() {
       }
     >
       <div id="col-panel" role="tabpanel" aria-label={pestana.t}>
-        <Galeria key={k} lista={lista.slice(0, 12)} onAbrir={(p) => abrirFicha(p.id, lista)} cinta={[...new Set(lista.slice(0, 12).map((p) => p.marca))].join(" ✦ ")} />
+        {pestana.frase && <p className="max-w-[46ch] text-[1.05rem] text-muted-foreground">{pestana.frase}</p>}
+        <Galeria key={k} lista={lista.slice(0, 12)} ocasiones={pestana.ocasiones} onAbrir={(p) => abrirFicha(p.id, lista)} cinta={[...new Set(lista.slice(0, 12).map((p) => p.marca))].join(" ✦ ")} />
       </div>
       <Button
         variant="outline"
         className="mt-2 h-12 rounded-full border-[1.5px] border-vino bg-transparent px-6 font-semibold text-vino hover:bg-vino hover:text-primary-foreground"
         onClick={() => {
-          cambiarFiltros({ genero: "todos", familia: null, marca: null, soloFav: false, momento: null, origen: k === "destacados" ? null : k });
+          const deOrigen = k in ORIGENES;
+          cambiarFiltros({ genero: "todos", familia: null, marca: null, soloFav: false, momento: null, origen: deOrigen ? k : null });
           irAlCatalogo();
         }}
       >
-        {k === "destacados" ? "Ver todo el catálogo" : `Ver los ${lista.length} perfumes ${k === "nicho" ? "de nicho" : pestana.t.toLowerCase()}`}
+        {!(k in ORIGENES) ? "Ver todo el catálogo" : `Ver los ${lista.length} perfumes ${k === "nicho" ? "de nicho" : pestana.t.toLowerCase()}`}
       </Button>
     </Bloque>
   );

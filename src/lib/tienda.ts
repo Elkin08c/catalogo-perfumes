@@ -72,6 +72,14 @@ export const waPerfume = (p: Perfume) => waLink(`${mensajePerfume(p)}\n${enlaceP
 export const waGeneral = waLink(`Hola ${TIENDA.nombre}, quiero información sobre sus perfumes.`);
 
 /* ---------- Destacados ---------- */
+/** Selecciones para regalar, con sus perfumes ya buscados (se saltan los ids que no existan) */
+export const SELECCIONES = (TIENDA.selecciones || [])
+  .map((s) => {
+    const items = s.perfumes.flatMap(([id, ocasion]) => { const p = buscarPerfume(id); return p ? [{ p, ocasion }] : []; });
+    return { ...s, lista: items.map((x) => x.p), ocasiones: Object.fromEntries(items.map((x) => [x.p.id, x.ocasion])) as Record<string, string> };
+  })
+  .filter((s) => s.lista.length > 0);
+
 export const DESTACADOS: Perfume[] = (() => {
   const lista = (TIENDA.destacados || []).map(buscarPerfume).filter((p): p is Perfume => Boolean(p));
   if (lista.length < 3) PERFUMES.filter((p) => p.imagen && !lista.includes(p)).slice(0, 8 - lista.length).forEach((p) => lista.push(p));

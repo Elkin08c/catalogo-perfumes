@@ -25,6 +25,40 @@ export const TIENDA: Tienda = {
     hombre: ["hawas-ice", "hawas-for-him", "hawas-elixir"],
     unisex: ["xerjoff-erba-pura", "xerjoff-naxos", "xerjoff-erba-gold"],
   },
+  // Selecciones para regalar (salen como pestañas en «Nuestras colecciones»).
+  // Cada perfume va con la ocasión en que mejor queda: [id, ocasión].
+  selecciones: [
+    {
+      id: "mama-abuela",
+      nombre: "Para mamá o abuela",
+      frase: "Florales clásicos y suaves, con una estela que acompaña sin marear.",
+      perfumes: [
+        ["miss-dior", "Para todos los días"],
+        ["club-de-nuit-woman", "Para visitas y reuniones"],
+        ["badee-al-oud-noble-blush", "Para el día"],
+        ["212-nyc-women", "Para el día y la casa"],
+        ["perfect-marc-jacobs", "Para el día"],
+        ["delina", "Para ocasiones especiales"],
+        ["ameerat-al-arab", "Para la noche y las fiestas"],
+      ],
+    },
+    {
+      id: "jovenes",
+      nombre: "Para jóvenes",
+      frase: "Frutales y dulces ligeros para el colegio, el día y las salidas.",
+      perfumes: [
+        ["cloud", "Para todos los días"],
+        ["yara", "Para todos los días"],
+        ["thank-u-next", "Para el colegio y el día"],
+        ["cloud-pink", "Para el día"],
+        ["yara-tous", "Para el día y la playa"],
+        ["prada-candy-florale", "Para el día"],
+        ["odyssey-candee", "Para el día"],
+        ["sweet-like-candy", "Para las salidas"],
+        ["very-good-girl", "Para fiestas y quince años"],
+      ],
+    },
+  ],
 };
 
 /* Familias olfativas: cada una tiene su propia atmósfera
