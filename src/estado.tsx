@@ -39,6 +39,10 @@ interface Estado {
   panelFavs: boolean;
   setPanelFavs: (v: boolean) => void;
   irAlCatalogo: () => void;
+  coleccion: string;
+  setColeccion: (k: string) => void;
+  /** Abre una pestaña de «Nuestras colecciones» y lleva la página hasta ella */
+  verColeccion: (k: string) => void;
 }
 
 const Ctx = createContext<Estado | null>(null);
@@ -56,6 +60,7 @@ export function TiendaProvider({ children }: { children: ReactNode }) {
   const [test, setTest] = useState<TestAbierto | null>(null);
   const [buscador, setBuscador] = useState(false);
   const [panelFavs, setPanelFavs] = useState(false);
+  const [coleccion, setColeccion] = useState("destacados");
 
   useEffect(() => escribir("perfumes-favs", favIds), [favIds]);
   useEffect(() => escribir("perfumes-vistos", vistoIds), [vistoIds]);
@@ -120,6 +125,10 @@ export function TiendaProvider({ children }: { children: ReactNode }) {
   const irAlCatalogo = useCallback(() => {
     irA("catalogo");
   }, []);
+  const verColeccion = useCallback((k: string) => {
+    setColeccion(k);
+    irA("colecciones");
+  }, []);
 
   const valor: Estado = {
     favs, listaFavs, alternarFav,
@@ -132,6 +141,7 @@ export function TiendaProvider({ children }: { children: ReactNode }) {
     buscador, setBuscador,
     panelFavs, setPanelFavs,
     irAlCatalogo,
+    coleccion, setColeccion, verColeccion,
   };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

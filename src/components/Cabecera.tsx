@@ -3,7 +3,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { Heart, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTienda } from "@/estado";
-import { DESTACADOS, FILTROS_INICIALES, ORIGENES, TIENDA, waGeneral, type Filtros } from "@/lib/tienda";
+import { DESTACADOS, FILTROS_INICIALES, ORIGENES, SELECCIONES, TIENDA, waGeneral, type Filtros } from "@/lib/tienda";
 import { irA } from "@/lib/suave";
 import { Frasco, IconoWhatsapp } from "./piezas";
 
@@ -92,7 +92,7 @@ export function Cabecera() {
 
 /* ---------- Menú a pantalla completa, sobre vino ---------- */
 function Menu({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean) => void }) {
-  const { cambiarFiltros, irAlCatalogo, abrirTest, abrirFicha } = useTienda();
+  const { cambiarFiltros, irAlCatalogo, abrirTest, abrirFicha, verColeccion } = useTienda();
   const pendiente = useRef<(() => void) | null>(null);
 
   // Cada opción cierra el menú y, cuando ya se fue (y la página vuelve a desplazarse), hace lo suyo
@@ -175,6 +175,16 @@ function Menu({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean) =>
               <section aria-labelledby="menu-colecciones">
                 <h2 id="menu-colecciones" className="mb-3 border-b border-white/15 pb-2 text-[.85rem] font-semibold text-white/70">Colecciones</h2>
                 <ul className="flex flex-wrap gap-2">
+                  {SELECCIONES.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        onClick={() => elegir(() => verColeccion(s.id))}
+                        className="min-h-11 rounded-full bg-white/10 px-4 text-[.95rem] font-medium transition-colors hover:bg-oro hover:text-vino"
+                      >
+                        {s.nombre}
+                      </button>
+                    </li>
+                  ))}
                   {Object.entries(ORIGENES).map(([k, o]) => (
                     <li key={k}>
                       <button

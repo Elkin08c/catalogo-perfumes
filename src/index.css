@@ -36,6 +36,7 @@
   --carmin: #8E2430;              /* la palabra en itálica sobre crema (6.8:1) */
   --ambar: #804814;               /* detalles y textos de acento (5.0:1 sobre arena) */
   --oro: #C9A35C;                 /* solo sobre vino (5.6:1) */
+  --oro-claro: #E3C98F;           /* brillo del oro al pasar o sobre vino (8.3:1) */
 
   /* superficies de los frascos: iguales para todos (ver tono() en lib/tienda) */
   --fondo: #5A1620;
@@ -54,6 +55,7 @@
   --color-vino: var(--vino);
   --color-carmin: var(--carmin);
   --color-oro: var(--oro);
+  --color-oro-claro: var(--oro-claro);
   --color-ambar: var(--ambar);
   --radius-sm: calc(var(--radius) - 10px);
   --radius-md: calc(var(--radius) - 6px);

@@ -231,7 +231,7 @@ export function Portada() {
             <button
               data-vuelo="#portada .js-frasco-caja"
               onClick={() => abrirFicha(p.id, DESTACADOS)}
-              className="min-h-12 rounded-full bg-oro px-7 text-[.95rem] font-semibold text-vino transition-[background-color,translate] hover:-translate-y-0.5 hover:bg-[#d8b676] active:translate-y-0"
+              className="min-h-12 rounded-full bg-oro px-7 text-[.95rem] font-semibold text-vino transition-[background-color,translate] hover:-translate-y-0.5 hover:bg-oro-claro active:translate-y-0"
             >
               Ver {p.nombre}
             </button>

@@ -24,9 +24,9 @@ export function Titulo({ titular, cursiva, id, className }: { titular: string; c
   );
 }
 
-export function Bloque({ titulo, cursiva, id, accion, children, className }: { titulo: string; cursiva?: string; id: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Bloque({ titulo, cursiva, id, ancla, accion, children, className }: { titulo: string; cursiva?: string; id: string; ancla?: string; accion?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("contenedor pt-[clamp(4rem,9vw,7.5rem)]", className)}>
+    <section id={ancla} aria-labelledby={id} className={cn("contenedor pt-[clamp(4rem,9vw,7.5rem)]", className)}>
       <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <Titulo id={id} titular={titulo} cursiva={cursiva} />
         {accion}
@@ -84,7 +84,7 @@ export function ParaQuien() {
                   {x.t}
                 </span>
               </span>
-              <span className="js-puerta-cuenta cursiva text-[clamp(1.1rem,2.1vw,1.9rem)] text-carmin transition-colors duration-400 group-hover:text-[#e3c98f] group-focus-visible:text-[#e3c98f] group-active:text-[#e3c98f]">
+              <span className="js-puerta-cuenta cursiva text-[clamp(1.1rem,2.1vw,1.9rem)] text-carmin transition-colors duration-400 group-hover:text-oro-claro group-focus-visible:text-oro-claro group-active:text-oro-claro">
                 {x.n} perfumes
               </span>
             </span>
@@ -197,18 +197,26 @@ const PESTANAS: Pestana[] = [
   ...Object.entries(ORIGENES).map(([k, o]) => ({ k, t: o.nombre, lista: () => PERFUMES.filter((p) => origenDe(p) === k) })),
 ];
 export function Colecciones() {
-  const { abrirFicha, cambiarFiltros, irAlCatalogo } = useTienda();
-  const [k, setK] = useState("destacados");
-  const pestana = PESTANAS.find((x) => x.k === k)!;
+  const { abrirFicha, cambiarFiltros, irAlCatalogo, abrirTest, coleccion: k, setColeccion: setK } = useTienda();
+  const pestana = PESTANAS.find((x) => x.k === k) ?? PESTANAS[0];
+  // Si la pestaña se abre desde el menú o el pie, la fila (que se desliza en el celular) la deja a la vista
+  const fila = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = fila.current, activa = el?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!el || !activa) return;
+    const r = activa.getBoundingClientRect(), f = el.getBoundingClientRect();
+    el.scrollLeft += r.left + r.width / 2 - (f.left + f.width / 2);
+  }, [k]);
   const lista = pestana.lista();
   return (
     <Bloque
       titulo="Nuestras"
       cursiva="colecciones"
       id="col-titulo"
+      ancla="colecciones"
       accion={
         <Tabs value={k} onValueChange={setK} className="max-w-full">
-          <TabsList className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-card p-1">
+          <TabsList ref={fila} className="sin-barra h-auto max-w-full justify-start overflow-x-auto rounded-full bg-card p-1">
             {PESTANAS.map((x) => (
               <TabsTrigger key={x.k} value={x.k} aria-controls="col-panel" className="h-auto flex-none rounded-full px-4 py-2 text-[.92rem] text-muted-foreground data-[state=active]:bg-vino data-[state=active]:text-primary-foreground data-[state=active]:shadow-none">
                 {x.t}
@@ -222,6 +230,17 @@ export function Colecciones() {
         {pestana.frase && <p className="max-w-[46ch] text-[1.05rem] text-muted-foreground">{pestana.frase}</p>}
         <Galeria key={k} lista={lista.slice(0, 12)} ocasiones={pestana.ocasiones} onAbrir={(p) => abrirFicha(p.id, lista)} cinta={[...new Set(lista.slice(0, 12).map((p) => p.marca))].join(" ✦ ")} />
       </div>
+      {pestana.ocasiones ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Button
+            className="h-12 rounded-full bg-vino px-6 font-semibold text-primary-foreground hover:bg-carmin"
+            onClick={() => abrirTest({ genero: "mujer" })}
+          >
+            Hacer el test de aroma
+          </Button>
+          <p className="max-w-[38ch] text-[.95rem] text-muted-foreground">Cuatro preguntas para afinar la elección según sus gustos.</p>
+        </div>
+      ) : (
       <Button
         variant="outline"
         className="mt-2 h-12 rounded-full border-[1.5px] border-vino bg-transparent px-6 font-semibold text-vino hover:bg-vino hover:text-primary-foreground"
@@ -233,6 +252,7 @@ export function Colecciones() {
       >
         {!(k in ORIGENES) ? "Ver todo el catálogo" : `Ver los ${lista.length} perfumes ${k === "nicho" ? "de nicho" : pestana.t.toLowerCase()}`}
       </Button>
+      )}
     </Bloque>
   );
 }

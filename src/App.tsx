@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TiendaProvider, useTienda } from "@/estado";
-import { FILTROS_INICIALES, ORIGENES, TIENDA, reduceMotion, waGeneral, type Filtros } from "@/lib/tienda";
+import { FILTROS_INICIALES, ORIGENES, SELECCIONES, TIENDA, reduceMotion, waGeneral, type Filtros } from "@/lib/tienda";
 import { Cabecera, Marca } from "@/components/Cabecera";
 import { Portada } from "@/components/Portada";
 import { Aromas, Colecciones, Invitacion, ParaQuien, Vistos } from "@/components/Secciones";
@@ -59,7 +59,7 @@ const restoNombre = restoPalabras.join(" ");
 
 function Pie() {
   const raiz = useRef<HTMLElement>(null);
-  const { cambiarFiltros, irAlCatalogo, abrirTest, setPanelFavs } = useTienda();
+  const { cambiarFiltros, irAlCatalogo, abrirTest, setPanelFavs, verColeccion } = useTienda();
   useGSAP(() => {
     if (reduceMotion()) return;
     gsap.fromTo(".js-pie-marca", { yPercent: 18 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: raiz.current, start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
@@ -74,7 +74,10 @@ function Pie() {
       ["Unisex", () => ver({ genero: "unisex" })],
       ["Todo el catálogo", () => ver({})],
     ]],
-    ["Colecciones", Object.entries(ORIGENES).map(([k, o]) => [o.nombre, () => ver({ origen: k })] as [string, () => void])],
+    ["Colecciones", [
+      ...SELECCIONES.map((s) => [s.nombre, () => verColeccion(s.id)] as [string, () => void]),
+      ...Object.entries(ORIGENES).map(([k, o]) => [o.nombre, () => ver({ origen: k })] as [string, () => void]),
+    ]],
     ["Ayuda", [
       ["Encuentra tu aroma", () => abrirTest()],
       ["Cómo pedir", () => ir("pedir")],
@@ -119,7 +122,7 @@ function Pie() {
       {/* El nombre de la tienda, enorme y en dorado: la primera palabra en mayúsculas estrechas, el resto en itálica */}
       <p aria-hidden="true" className="js-pie-marca contenedor relative -mb-[.06em] grid text-oro max-md:mb-3">
         <span className="gigante block leading-[.78] whitespace-nowrap" style={{ fontSize: `min(30rem, calc(88vw / ${primeraPalabra.length * 0.5}))` }}>{primeraPalabra}</span>
-        {restoNombre && <span className="cursiva -mt-[.35em] justify-self-end pr-[2vw] text-[clamp(2.4rem,9vw,8.5rem)] leading-none text-[#e3c98f]">{restoNombre}</span>}
+        {restoNombre && <span className="cursiva -mt-[.35em] justify-self-end pr-[2vw] text-[clamp(2.4rem,9vw,8.5rem)] leading-none text-oro-claro">{restoNombre}</span>}
       </p>
     </footer>
   );
