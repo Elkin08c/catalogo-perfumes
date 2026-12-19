@@ -140,7 +140,7 @@ export function Catalogo() {
               clearTimeout(espera.current);
               espera.current = setTimeout(() => cambiarFiltros({ texto: v }), 160);
             }}
-            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-card pr-4 pl-11 outline-none transition-colors placeholder:text-[#8b8a85] focus:border-vino"
+            className="h-[46px] w-full rounded-full border-[1.5px] border-transparent bg-card pr-4 pl-11 outline-none transition-colors placeholder:text-muted-foreground focus:border-vino"
           />
         </label>
         <ToggleGroup

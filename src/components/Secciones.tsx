@@ -304,7 +304,7 @@ export function Aromas() {
                 onClick={() => setK(x)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setK(x)}
                 className={cn(
-                  "group/aroma cursiva grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-3 text-left text-[clamp(1.35rem,2.2vw,2rem)] leading-tight text-[#6b5f5a] transition-[color,padding] duration-300 ease-suave hover:text-vino",
+                  "group/aroma cursiva grid grid-cols-[auto_1fr_auto] items-center gap-3.5 border-b border-border px-1 py-3 text-left text-[clamp(1.35rem,2.2vw,2rem)] leading-tight text-muted-foreground transition-[color,padding] duration-300 ease-suave hover:text-vino",
                   sel && "pl-3.5 text-carmin",
                   "max-lg:flex-none max-lg:gap-2 max-lg:rounded-full max-lg:border-0 max-lg:px-4 max-lg:py-2 max-lg:text-[1.1rem] max-lg:text-foreground max-lg:shadow-[inset_0_0_0_1px_var(--border)]",
                   sel && "max-lg:bg-vino max-lg:pl-4 max-lg:text-white max-lg:shadow-none",

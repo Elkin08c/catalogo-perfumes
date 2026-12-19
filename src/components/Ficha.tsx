@@ -192,7 +192,7 @@ function FichaContenido({ id, lista, abrir }: { id: string; lista: Perfume[]; ab
             <span className="inline-flex h-[30px] items-center rounded-full bg-background px-3 text-[.85rem]">{mayus(generoTxt[p.genero] || "")}</span>
             {p.presentacion && <span className="inline-flex h-[30px] items-center rounded-full bg-background px-3 text-[.85rem]">{p.presentacion.replace(" · ", ", ")}</span>}
           </p>
-          <DialogDescription className="mb-6 max-w-[60ch] text-[1.02rem] text-[#2b2a28]">{p.descripcion}</DialogDescription>
+          <DialogDescription className="mb-6 max-w-[60ch] text-[1.02rem] text-foreground">{p.descripcion}</DialogDescription>
         </div>
 
         {/* Perfil rápido: una palabra clara + 5 barras */}

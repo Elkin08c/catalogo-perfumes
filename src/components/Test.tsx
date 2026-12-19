@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useEsCelular } from "@/hooks/use-medida";
 import { useTienda } from "@/estado";
 import {
-  FAMILIAS, PERFUMES, VECINAS, elegirPara, enGenero, fam, filtrar, puntuar, reduceMotion, varsFamilia, varsTono, type Respuestas,
+  PERFUMES, VECINAS, elegirPara, enGenero, fam, filtrar, muestraFamilia, puntuar, reduceMotion, varsFamilia, varsTono, type Respuestas,
 } from "@/lib/tienda";
 import type { Momento, Perfume } from "@/data/tipos";
 import { Frasco, IconoMomento } from "./piezas";
@@ -107,13 +107,13 @@ function Cuerpo({ inicial, pasoInicial, cerrar }: { inicial: Respuestas; pasoIni
     <div ref={raiz}>
       <Progress value={fin ? 100 : (actual / PREGUNTAS.length) * 100 + 100 / PREGUNTAS.length / 3} aria-label="Avance del test" className="mr-14 mb-6 h-[5px] w-auto bg-background [&>div]:bg-vino [&>div]:duration-500" />
       {fin ? <Resultado r={r} repetir={() => { setR({}); setPaso(0); }} abrirFicha={abrirFicha} verTodos={(f) => { cambiarFiltros(f); cerrar(); setTimeout(irAlCatalogo, 50); }} /> : (
-        <Pregunta q={PREGUNTAS[actual]} paso={actual} elegida={r[PREGUNTAS[actual].clave]} elegir={elegir} volver={actual > 0 ? () => setPaso(actual - 1) : undefined} />
+        <Pregunta q={PREGUNTAS[actual]} paso={actual} genero={r.genero} elegida={r[PREGUNTAS[actual].clave]} elegir={elegir} volver={actual > 0 ? () => setPaso(actual - 1) : undefined} />
       )}
     </div>
   );
 }
 
-function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: number; elegida?: string; elegir: (v: string) => void; volver?: () => void }) {
+function Pregunta({ q, paso, genero, elegida, elegir, volver }: { q: Pregunta; paso: number; genero?: string; elegida?: string; elegir: (v: string) => void; volver?: () => void }) {
   const columnas = { frasco: "grid-cols-3", aroma: "grid-cols-4 max-md:grid-cols-2", icono: "grid-cols-3 max-md:grid-cols-1", fuerza: "grid-cols-3 max-md:grid-cols-1" }[q.tipo];
   return (
     <>
@@ -135,10 +135,10 @@ function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: num
                 fila && "max-md:flex-row max-md:items-center",
               )}
             >
-              <Visual q={q} o={o} on={on} />
+              <Visual q={q} o={o} on={on} genero={genero} />
               <span className="grid gap-0.5">
                 <strong className="text-[1.06rem] font-bold">{o.t}</strong>
-                <span className={cn("text-[.86rem] leading-snug", on ? "text-white/75" : "text-[#4a4844]", q.tipo === "frasco" && "max-md:hidden")}>{o.d}</span>
+                <span className={cn("text-[.86rem] leading-snug", on ? "text-white/75" : "text-muted-foreground", q.tipo === "frasco" && "max-md:hidden")}>{o.d}</span>
               </span>
               <kbd aria-hidden="true" className={cn("absolute top-3 right-3 grid size-5 place-items-center rounded-md text-[.72rem] font-semibold [@media(hover:none)]:hidden", on ? "text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.4)]" : "text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]")}>
                 {i + 1}
@@ -156,7 +156,7 @@ function Pregunta({ q, paso, elegida, elegir, volver }: { q: Pregunta; paso: num
   );
 }
 
-function Visual({ q, o, on }: { q: Pregunta; o: Opcion; on: boolean }) {
+function Visual({ q, o, on, genero }: { q: Pregunta; o: Opcion; on: boolean; genero?: string }) {
   if (q.tipo === "frasco" && o.p)
     return (
       <span style={varsTono(o.p)} className="grid aspect-[5/4] w-full place-items-center overflow-hidden rounded-xl bg-celda p-2.5 [grid-template:minmax(0,1fr)/minmax(0,1fr)]">
@@ -164,8 +164,24 @@ function Visual({ q, o, on }: { q: Pregunta; o: Opcion; on: boolean }) {
       </span>
     );
   if (q.tipo === "aroma") {
-    const f = FAMILIAS[o.v];
-    return <span className="size-11 rounded-full transition-transform duration-400 ease-suave group-hover/op:scale-110 max-md:size-9" style={{ background: `radial-gradient(circle at 32% 30%, #fff 0 8%, ${f.luz} 38%, ${f.tinta} 120%)`, boxShadow: `0 6px 14px -6px ${f.tinta}` }} />;
+    // Dos frascos reales de esa familia (de la persona elegida en la pregunta 1): se abren en abanico al pasar
+    const deEsa = muestraFamilia(o.v, Infinity);
+    const par = [...deEsa.filter((p) => enGenero(p, genero || "todos")), ...deEsa].filter((p, i, l) => l.indexOf(p) === i).slice(0, 2);
+    return (
+      <span aria-hidden="true" className="flex h-14 items-end max-md:h-11">
+        {par.map((p, i) => (
+          <span
+            key={p.id}
+            className={cn(
+              "grid h-full w-10 origin-bottom transition-transform duration-400 ease-suave [grid-template:minmax(0,1fr)/minmax(0,1fr)] max-md:w-8",
+              i === 0 ? "-rotate-6 [@media(hover:hover)]:group-hover/op:-rotate-12" : "-ml-3 rotate-6 [@media(hover:hover)]:group-hover/op:rotate-12",
+            )}
+          >
+            <Frasco p={p} alt="" className={cn("object-bottom", on ? "drop-shadow-[0_4px_6px_rgba(0,0,0,.35)]" : "drop-shadow-[0_4px_6px_rgba(40,10,10,.18)]")} />
+          </span>
+        ))}
+      </span>
+    );
   }
   if (q.tipo === "icono")
     return (
@@ -201,7 +217,7 @@ function Resultado({ r, repetir, abrirFicha, verTodos }: { r: Respuestas; repeti
       <DialogTitle className="js-entra condensada mt-1 mb-5 text-[clamp(1.6rem,4vw,2.3rem)] leading-[1.05] font-extrabold tracking-[-.02em] text-balance">
         {tituloAroma[f] || fa.nombre} {tituloMomento[r.momento || "ambos"]}
       </DialogTitle>
-      <DialogDescription className="js-entra -mt-2.5 mb-5 max-w-[52ch] text-base text-[#3b3a37]">{fa.frase}. Estos son los que mejor encajan contigo:</DialogDescription>
+      <DialogDescription className="js-entra -mt-2.5 mb-5 max-w-[52ch] text-base text-foreground">{fa.frase}. Estos son los que mejor encajan contigo:</DialogDescription>
       <ol className="grid grid-cols-3 gap-3 max-md:grid-cols-1 max-md:gap-2">
         {recomendados.map(({ p, porque }, i) => (
           <li key={p.id} className="js-entra">

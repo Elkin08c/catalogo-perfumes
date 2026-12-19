@@ -195,7 +195,7 @@ export function Portada() {
             <text className="titular" fill="var(--oro)" fontSize="35" letterSpacing="4">
               <textPath href="#sello-anillo-1" textLength={2 * Math.PI * 430 - 4} lengthAdjust="spacing">{llenar(LEMA, 130)}</textPath>
             </text>
-            <text className="js-notas" fill="#FBF8F3" fillOpacity=".62" fontSize="19" fontWeight="600" letterSpacing="3">
+            <text className="js-notas" fill="var(--card)" fillOpacity=".62" fontSize="19" fontWeight="600" letterSpacing="3">
               <textPath href="#sello-anillo-2" textLength={2 * Math.PI * 352 - 4} lengthAdjust="spacing">{llenar(notas ? `${notas} · ` : "", 170)}</textPath>
             </text>
           </svg>

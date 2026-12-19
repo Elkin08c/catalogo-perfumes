@@ -132,7 +132,7 @@ export function Pedir() {
           </div>
           <div className="grid justify-items-start [&>*]:[grid-area:1/1]">
             <div aria-hidden="true" className="js-escribiendo invisible hidden gap-1 rounded-2xl rounded-bl-[5px] bg-card px-3.5 py-3.5">
-              {[0, 0.15, 0.3].map((d) => <i key={d} className="size-[7px] rounded-full bg-[#9a9a9a] [animation:punto_1s_infinite]" style={{ animationDelay: `${d}s` }} />)}
+              {[0, 0.15, 0.3].map((d) => <i key={d} className="size-[7px] rounded-full bg-muted-foreground/60 [animation:punto_1s_infinite]" style={{ animationDelay: `${d}s` }} />)}
             </div>
             <div className={cn("js-b2 max-w-[84%] rounded-2xl rounded-bl-[5px] bg-card px-3.5 py-2.5 text-[.95rem] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.08)] transition-[opacity,transform,box-shadow] duration-300 max-md:max-w-[90%] max-md:text-[.9rem]", tenue([3]) && "opacity-35", marcada(3))}>
               ¡Hola! Con gusto. Te confirmamos el precio, si está disponible y cómo te lo enviamos.
@@ -152,7 +152,7 @@ export function Pedir() {
             {TIENDA.ayuda!.map(([q, r]) => (
               <AccordionItem key={q} value={q} className="border-border">
                 <AccordionTrigger className="py-4 text-[1.05rem] font-semibold hover:no-underline [&>svg]:size-5">{q}</AccordionTrigger>
-                <AccordionContent className="max-w-[62ch] pr-10 text-base text-[#3b3a37] max-md:pr-0">{r}</AccordionContent>
+                <AccordionContent className="max-w-[62ch] pr-10 text-base text-foreground max-md:pr-0">{r}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
